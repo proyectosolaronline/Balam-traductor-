@@ -2666,9 +2666,9 @@ ${F}:not(.ver) :is(#camFoto,#camTexto,#camAcc1,#camTrad){display:none}
 
   $("cmpWa").onclick = () => {
     const lada = $("cmpLada").value.replace(/\D/g, ""), tel = $("cmpTel").value.replace(/\D/g, "");
-    if (!lada || tel.length < 7) { $("cmpErr").textContent = t[3]; return; }
+        if (tel && (!lada || tel.length < 7)) { $("cmpErr").textContent = t[3]; return; }
     const a = document.createElement("a");
-    a.href = "https://wa.me/" + lada + tel + "?text=" + encodeURIComponent(t[8] + " " + enlace);
+        a.href = "https://wa.me/" + (tel ? lada + tel : "") + "?text=" + encodeURIComponent(t[8] + " " + enlace);
     a.target = "_blank"; a.rel = "noopener"; a.click();
   };
   // primer toque: pide los textos; segundo: imprime
