@@ -2549,6 +2549,144 @@ ${F}:not(.ver) :is(#camFoto,#camTexto,#camAcc1,#camTrad){display:none}
   if (txSrc && txSrc.code !== "es") ladoVendedor(txSrc);
 })();
 </script>
+  <!-- ===== COMPARTIR: 2 toques en la bandera ===== -->
+<script>
+(function compartirTraductor() {
+  // título|número|enviar WhatsApp|escribe el número completo|imprimir|texto de arriba|texto de abajo|cerrar|mensaje
+  const T = {
+    es:"Compartir traductor|Número de WhatsApp|Enviar por WhatsApp|Escribe el número completo|Imprimir|Texto de arriba (nombre del negocio)|Texto de abajo (descripción)|Cerrar|Usa este traductor:",
+    en:"Share the translator|WhatsApp number|Send by WhatsApp|Enter the full number|Print|Top text (business name)|Bottom text (description)|Close|Use this translator:",
+    fr:"Partager le traducteur|Numéro WhatsApp|Envoyer par WhatsApp|Saisissez le numéro complet|Imprimer|Texte du haut|Texte du bas|Fermer|Utilisez ce traducteur :",
+    de:"Übersetzer teilen|WhatsApp-Nummer|Per WhatsApp senden|Ganze Nummer eingeben|Drucken|Text oben|Text unten|Schließen|Nutze diesen Übersetzer:",
+    it:"Condividi il traduttore|Numero WhatsApp|Invia con WhatsApp|Inserisci il numero completo|Stampa|Testo in alto|Testo in basso|Chiudi|Usa questo traduttore:",
+    pt:"Compartilhar o tradutor|Número do WhatsApp|Enviar por WhatsApp|Digite o número completo|Imprimir|Texto de cima|Texto de baixo|Fechar|Use este tradutor:",
+    nl:"Vertaler delen|WhatsApp-nummer|Via WhatsApp sturen|Vul het hele nummer in|Afdrukken|Tekst boven|Tekst onder|Sluiten|Gebruik deze vertaler:",
+    sv:"Dela översättaren|WhatsApp-nummer|Skicka via WhatsApp|Skriv hela numret|Skriv ut|Text överst|Text nederst|Stäng|Använd den här översättaren:",
+    tr:"Çevirmeni paylaş|WhatsApp numarası|WhatsApp ile gönder|Numarayı eksiksiz yazın|Yazdır|Üst metin|Alt metin|Kapat|Bu çevirmeni kullan:",
+    ru:"Поделиться переводчиком|Номер WhatsApp|Отправить в WhatsApp|Введите номер полностью|Печать|Текст сверху|Текст снизу|Закрыть|Используйте этот переводчик:",
+    ar:"شارك المترجم|رقم واتساب|إرسال عبر واتساب|اكتب الرقم كاملاً|طباعة|النص العلوي|النص السفلي|إغلاق|استخدم هذا المترجم:",
+    hi:"अनुवादक साझा करें|WhatsApp नंबर|WhatsApp से भेजें|पूरा नंबर लिखें|प्रिंट करें|ऊपर का पाठ|नीचे का पाठ|बंद करें|यह अनुवादक इस्तेमाल करें:",
+    ja:"翻訳アプリを共有|WhatsApp番号|WhatsAppで送る|番号をすべて入力してください|印刷|上の文字|下の文字|閉じる|この翻訳アプリを使ってください：",
+    ko:"번역기 공유|WhatsApp 번호|WhatsApp으로 보내기|전체 번호를 입력하세요|인쇄|위쪽 글|아래쪽 글|닫기|이 번역기를 사용하세요:",
+    "zh-CN":"分享翻译器|WhatsApp 号码|用 WhatsApp 发送|请输入完整号码|打印|上方文字|下方文字|关闭|请使用这个翻译器："
+  };
+  const LADA = {es:"52",en:"1",fr:"33",de:"49",it:"39",pt:"55",nl:"31",sv:"46",tr:"90",ru:"7",ar:"966",hi:"91",ja:"81",ko:"82","zh-CN":"86"};
+  const MI_LINK = "https://proyectosolaronline.github.io/Balam-traductor-/";   // ← PEGA AQUÍ EL LINK PUBLICADO, entre las comillas
+  const enlace = MI_LINK || (window.TX_TURISTA ? location.origin + location.pathname : new URL("turista.html", location.href).href);
+  const $ = id => document.getElementById(id);
+  let t = [], qrListo = null, abierto = 0, toques = 0, ultimo = 0;
+
+  document.head.insertAdjacentHTML("beforeend", `<style>
+.cara{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#cmpOv{position:fixed;inset:0;z-index:2147483200;display:none;overflow-y:auto;background:#fff;color:#111}
+#cmpOv.open{display:block}
+#cmpCaja{max-width:420px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;text-align:center}
+#cmpOv input{width:100%;min-width:0;height:48px;padding:0 12px;border:1.5px solid #999;border-radius:12px;font-size:16px;background:#fff;color:#111}
+#cmpOv button{min-height:50px;border:0;border-radius:14px;font-size:16px;font-weight:800;background:#e5e7eb;color:#111}
+#cmpOv #cmpWa{background:#25D366}
+#cmpOv #cmpImp{background:#FFBF00}
+#cmpQR svg{display:block;width:min(70%,30dvh);height:auto;margin:0 auto}
+#cmpArriba{font-size:24px;font-weight:800;overflow-wrap:anywhere}
+#cmpAbajo{font-size:17px;overflow-wrap:anywhere}
+#cmpNum{display:flex;gap:8px;direction:ltr}
+#cmpNum #cmpLada{width:80px;flex:none}
+#cmpErr{color:#b00020;font-size:14px}
+@media print{
+  body.cmp-print>*:not(#cmpOv){display:none!important}
+  body.cmp-print{background:#fff!important}
+  body.cmp-print #cmpOv{position:static;overflow:visible}
+  body.cmp-print #cmpCaja>*:not(#cmpArriba):not(#cmpQR):not(#cmpAbajo){display:none!important}
+  body.cmp-print #cmpQR svg{width:min(12cm,85%)}
+  body.cmp-print #cmpArriba{font-size:34px}
+  body.cmp-print #cmpAbajo{font-size:22px}
+}
+</style>`);
+  document.body.insertAdjacentHTML("beforeend", `<div id="cmpOv" role="dialog" aria-modal="true"><div id="cmpCaja">
+  <h3 id="cmpTit"></h3>
+  <div id="cmpArriba" dir="auto"></div>
+  <div id="cmpQR"></div>
+  <div id="cmpAbajo" dir="auto"></div>
+  <div id="cmpNum"><input id="cmpLada" type="tel" inputmode="numeric" aria-label="+"><input id="cmpTel" type="tel" autocomplete="off"></div>
+  <div id="cmpErr"></div>
+  <button type="button" id="cmpWa"></button>
+  <input id="cmpT1" maxlength="60">
+  <input id="cmpT2" maxlength="140">
+  <button type="button" id="cmpImp"></button>
+  <button type="button" id="cmpX"></button>
+</div></div>`);
+
+  // usa el generador de QR que ya trae tu index (funciona sin internet)
+  function dibujar() {
+    if (!qrListo) {
+      const linea = $("qrx-js").textContent.split("\n").find(l => l.trim().startsWith("var qrcode=function"));
+      qrListo = new Function(linea + ";return qrcode")();
+    }
+    const q = qrListo(0, "M"); q.addData(enlace); q.make();
+    return q.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+  }
+  const textos = () => {
+    $("cmpArriba").textContent = $("cmpT1").value;
+    $("cmpAbajo").textContent = $("cmpT2").value;
+    try { localStorage.setItem("cmpTextos", JSON.stringify([$("cmpT1").value, $("cmpT2").value])); } catch (e) {}
+  };
+  function abrir(codigo) {
+    const c = T[codigo] ? codigo : "en";
+    t = T[c].split("|");
+    $("cmpOv").dir = c === "ar" ? "rtl" : "ltr";
+    $("cmpTit").textContent = t[0];
+    $("cmpTel").placeholder = t[1]; $("cmpTel").value = "";
+    $("cmpLada").value = LADA[c];
+    $("cmpWa").textContent = "💬 " + t[2];
+    $("cmpImp").textContent = "🖨️ " + t[4];
+    $("cmpT1").placeholder = t[5]; $("cmpT2").placeholder = t[6];
+    $("cmpX").textContent = "← " + t[7];
+    $("cmpErr").textContent = "";
+    ["cmpT1","cmpT2"].forEach(id => $(id).hidden = true);
+    try { const g = JSON.parse(localStorage.getItem("cmpTextos")) || []; $("cmpT1").value = g[0] || ""; $("cmpT2").value = g[1] || ""; } catch (e) {}
+    textos();
+    try { $("cmpQR").innerHTML = dibujar(); } catch (e) { $("cmpQR").textContent = enlace; }
+    abierto = Date.now();
+    $("cmpOv").classList.add("open"); $("cmpOv").scrollTop = 0;
+  }
+
+  // 2 o 3 toques en la bandera
+  document.addEventListener("click", e => {
+    const cara = e.target.closest(".cara");
+    if (!cara) return;
+    const ahora = Date.now();
+    toques = ahora - ultimo < 500 ? toques + 1 : 1; ultimo = ahora;
+    if (toques < 2) return;
+    toques = 0;
+    const bandera = cara.querySelector("i").textContent;
+    const l = mainLanguages.concat(otherLanguages).find(x => x.flag === bandera);
+    abrir(l ? l.code : "es");
+  }, true);
+  // ignora el tercer toque justo al abrir
+  $("cmpOv").addEventListener("click", e => { if (Date.now() - abierto < 600) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+  $("cmpWa").onclick = () => {
+    const lada = $("cmpLada").value.replace(/\D/g, ""), tel = $("cmpTel").value.replace(/\D/g, "");
+    if (!lada || tel.length < 7) { $("cmpErr").textContent = t[3]; return; }
+    const a = document.createElement("a");
+    a.href = "https://wa.me/" + lada + tel + "?text=" + encodeURIComponent(t[8] + " " + enlace);
+    a.target = "_blank"; a.rel = "noopener"; a.click();
+  };
+  // primer toque: pide los textos; segundo: imprime
+  $("cmpImp").onclick = () => {
+    if ($("cmpT1").hidden) {
+      $("cmpT1").hidden = $("cmpT2").hidden = false;
+      $("cmpT1").focus(); return;
+    }
+    textos();
+    document.body.classList.add("cmp-print");
+    window.print();
+  };
+  $("cmpT1").oninput = $("cmpT2").oninput = textos;
+  $("cmpX").onclick = () => $("cmpOv").classList.remove("open");
+  window.addEventListener("afterprint", () => document.body.classList.remove("cmp-print"));
+})();
+</script>
+
 </body>
 
 
