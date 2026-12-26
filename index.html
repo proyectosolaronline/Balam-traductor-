@@ -2798,41 +2798,7 @@ Object.assign(LOCALE, { pl: "pl-PL", he: "he-IL", cs: "cs-CZ", el: "el-GR" });
 .barraQR>*{display:flex;align-items:center;justify-content:center;min-height:48px;padding:4px 8px;border:0;border-radius:14px;background:#FFBF00;color:#1A1200;font-size:13px;font-weight:800;text-align:center;line-height:1.2;text-decoration:none}
 </style>
 <script>
-/* Código QR + directorio / negocio: cada 40 s, durante 5 s */
-(function () {
-  const $ = id => document.getElementById(id);
-  function conIdioma(codigo, listo) {
-    const antes = window.uiCode, h = document.documentElement;
-    window.uiCode = () => codigo;
-    h.setAttribute("lang", h.lang);
-    setTimeout(() => { listo(); window.uiCode = antes; }, 0);
-  }
-  function crear(referencia, idioma) {
-    if (!referencia) return null;
-    const barra = document.createElement("div");
-    barra.className = "barraQR";
-    barra.innerHTML = '<button type="button"></button><a target="_blank" rel="noopener"></a>';
-    referencia.before(barra);
-    barra.firstChild.onclick = () => conIdioma(idioma(), () => $("qrx-open").click());
-    return { barra, idioma };
-  }
-  const barras = [
-    crear(document.querySelector("#txIn ~ .kbxBtn") || $("txGo"), () => txUI()),
-    crear(document.querySelector("#txPopText + .leyenda"), () => txDst.code === "yua" ? "es" : txDst.code)
-  ].filter(Boolean);
-  function mostrar() {
-    const b = barras[$("txPop").hidden ? 0 : barras.length - 1];
-    conIdioma(b.idioma(), () => {
-      b.barra.firstChild.textContent = "📲 " + $("qrx-l1").textContent;
-      b.barra.lastChild.textContent = "🏪 " + $("qrx-l2").textContent;
-      b.barra.lastChild.href = $("qrx-dir").href;
-      barras.forEach(x => x.barra.classList.toggle("ver", x === b));
-      setTimeout(() => b.barra.classList.remove("ver"), 5000);
-    });
-  }
-  setTimeout(() => { mostrar(); setInterval(mostrar, 40000); }, 3000);
-})();
-</script>
+
 </body>
 
 
