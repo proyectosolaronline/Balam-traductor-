@@ -2741,6 +2741,12 @@ ${F}:not(.ver) :is(#camFoto,#camTexto,#camAcc1,#camTrad){display:none}
   }).observe(lista, { childList: true });
 })();
 </script>
+  <style>
+/* fondo de pantalla visible en las dos pantallas */
+#txModal .sheet,#txModal .tx-pop.vendedor{background:linear-gradient(rgba(6,95,70,.55),rgba(3,40,32,.75)),url("imagen/fondo_pantalla.jpg") center/cover,#061318}
+#txModal .tx-pop.turista{background:linear-gradient(rgba(91,33,182,.55),rgba(38,12,82,.75)),url("imagen/fondo_pantalla.jpg") center/cover,#061318}
+#txModal #txMain .tx-row-mic{background:linear-gradient(rgba(3,40,32,.75),rgba(3,40,32,.9)),url("imagen/fondo_pantalla.jpg") center bottom/cover,#061318}
+  </style>
 </body>
 
 
