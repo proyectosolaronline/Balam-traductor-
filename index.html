@@ -2872,7 +2872,75 @@ Object.assign(LOCALE, { pl: "pl-PL", he: "he-IL", cs: "cs-CZ", el: "el-GR" });
   mostrar(); setInterval(mostrar, 20000);
 })();
 </script>
+<!-- ===== TECLADO SEGÚN EL IDIOMA (flotante, no mueve la pantalla) ===== -->
+<style>
+#txMain .kbxBtn.on+div:not(:empty){position:fixed;left:0;right:0;bottom:0;z-index:120;max-height:62dvh;overflow-y:auto;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#0b2b3a;box-shadow:0 -6px 20px rgba(0,0,0,.5)}
+body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
+.kbxTop{display:flex;gap:5px;margin-bottom:6px;direction:ltr}
+.kbxTop button{flex:1;min-width:0;min-height:40px;border:0;border-radius:10px;background:#31505f;color:#fff;font-weight:700;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kbxTop .sel{background:#22b5a6;color:#03231f}
+.kbxTop .ir{background:#FFBF00;color:#1A1200}
+.kbxTop .x{flex:0 0 42px}
+</style>
+<script>
+(function () {
+  const inp = document.getElementById("txIn"), btn = document.querySelector("#txIn ~ .kbxBtn");
+  if (!btn) return;
+  const kb = btn.nextElementSibling;
+  const EXTRA = {
+    pl:["qwertyuiop","asdfghjkl","zxcvbnm","ąćęłńóśźż"],
+    cs:["qwertzuiop","asdfghjkl","yxcvbnm","áčďéěíňóř","šťúůýž"],
+    el:["ςερτυθιοπ","ασδφγηξκλ","ζχψωβνμ","άέήίόύώ"],
+    he:["קראטוןםפ","שדגכעיחלךף","זסבהנמצתץ"]
+  };
+  const turista = () => txSrc.code !== "es" ? txSrc : txDst;
+  let directo = false;
 
+  btn.addEventListener("click", () => {
+    if (!directo && !btn.classList.contains("on") && txSrc.code === "es" && txDst.code !== "es") txSwap();
+    setTimeout(() => { if (txSrc.code === "zh-CN") inp.focus(); }, 0);
+  }, true);
+
+  const boton = (texto, clase, fn) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = clase; b.textContent = texto;
+    b.onpointerdown = e => e.preventDefault();
+    b.onclick = e => { e.stopPropagation(); fn(); };
+    return b;
+  };
+  function cambiar(code) {
+    if (txSrc.code === code) return;
+    txSwap(); inp.value = "";
+    directo = true; btn.click(); directo = false;
+  }
+  function filaExtra(letras, rtl) {
+    const r = document.createElement("div");
+    r.className = "kbx-r"; r.dir = rtl ? "rtl" : "ltr"; r.dataset.extra = "1";
+    [...letras].forEach(x => r.appendChild(boton(x, "", () => {
+      inp.setRangeText(x, inp.selectionStart, inp.selectionEnd, "end");
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+    })));
+    return r;
+  }
+  function arreglar() {
+    if (!btn.classList.contains("on") || !kb.children.length || kb.querySelector(".kbxTop")) return;
+    const filas = [...kb.children];
+    if (EXTRA[txSrc.code]) {
+      const abajo = filas[filas.length - 1];
+      filas.slice(1, -1).forEach(f => f.remove());
+      EXTRA[txSrc.code].forEach(s => kb.insertBefore(filaExtra(s, txSrc.code === "he"), abajo));
+    }
+    const top = document.createElement("div"), es = otherLanguages[0], t = turista();
+    top.className = "kbxTop";
+    [es, t].filter((l, i) => i === 0 || l.code !== "es").forEach(l =>
+      top.appendChild(boton(l.flag + " " + l.name, txSrc.code === l.code ? "sel" : "", () => cambiar(l.code))));
+    top.appendChild(boton(txT("go") + " →", "ir", () => { btn.click(); txTranslate(); }));
+    top.appendChild(boton("✕", "x", () => btn.click()));
+    kb.prepend(top);
+  }
+  new MutationObserver(arreglar).observe(btn, { attributes: true, attributeFilter: ["class"], childList: true });
+})();
+        </script>
 </body>
 
 
