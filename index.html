@@ -3320,6 +3320,16 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
 @media (max-height:600px){#paisGrid{grid-auto-rows:minmax(42px,1fr)!important}#paisGrid i{font-size:17px!important}#paisQR svg{width:28px;height:28px}#paisQR span{font-size:11px}}
 </style>
 <script>
+<!-- ===== BOTÓN QR EN LA PANTALLA DE PAÍSES ===== -->
+<style>
+#paisQR{grid-column:span 2;grid-row:span 2;flex-direction:column;gap:4px;border:0;animation:paisColor 3s steps(1) infinite}
+#paisQR svg{flex:none;width:clamp(44px,10dvh,72px);height:clamp(44px,10dvh,72px);fill:currentColor}
+#paisQR span{font-size:13px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+#paisGrid #paisX{height:auto;padding:2px 4px;border:0;border-radius:14px;background:#FFBF00;color:#1A1200;font-size:14px}
+@keyframes paisColor{0%{background:#FFBF00;color:#1A1200}25%{background:#D62839;color:#fff}50%{background:#0F6E56;color:#fff}75%{background:#534AB7;color:#fff}}
+@media (max-height:600px){#paisGrid{grid-auto-rows:minmax(42px,1fr)!important}#paisGrid i{font-size:17px!important}#paisQR span{font-size:11px}}
+</style>
+<script>
 (function () {
   const M = {
     en:"Scan to use the Maya translator",
@@ -3343,7 +3353,7 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
     ko:"스캔해서 마야어 번역기 사용하기"
   };
   const $ = id => document.getElementById(id);
-  const rejilla = $("paisGrid"), preguntas = $("paisPreg"), ventana = $("qrx-ov");
+  const rejilla = $("paisGrid"), regresar = $("paisX"), preguntas = $("paisPreg"), ventana = $("qrx-ov");
 
   const boton = document.createElement("button");
   boton.type = "button"; boton.id = "paisQR";
@@ -3351,11 +3361,11 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   let codigo = "en";
   const decir = c => { codigo = M[c] ? c : "en"; boton.lastChild.textContent = M[codigo]; };
 
-  // ocupa el espacio vacío de abajo a la derecha
+  // QR grande a la derecha; "Regresar" queda debajo de Corea
   new MutationObserver(() => {
     if (boton.parentNode === rejilla || !rejilla.children.length) return;
     decir(txDst && txDst.code !== "es" ? txDst.code : "en");
-    rejilla.appendChild(boton);
+    rejilla.append(boton, regresar);
   }).observe(rejilla, { childList: true });
 
   // cambia al mismo idioma de la pregunta que sube
@@ -3381,7 +3391,7 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
     ventana.style.zIndex = ""; antes = null;
   }).observe(ventana, { attributes: true, attributeFilter: ["class"] });
 })();
-               </script>
+</script>
 </body>
 
 
