@@ -2941,6 +2941,26 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   new MutationObserver(arreglar).observe(btn, { attributes: true, attributeFilter: ["class"], childList: true });
 })();
         </script>
+  <style>
+#txModal #txIn,#txModal .tx-pop-text,#txRespTxt{background-image:var(--ban)!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important}
+</style>
+<script>
+/* bandera del idioma como fondo del texto */
+(function () {
+  function fondo(id, bandera) {
+    const e = document.getElementById(id);
+    if (!e || e.dataset.ban === bandera) return;
+    e.dataset.ban = bandera;
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='80' font-size='84' text-anchor='middle' opacity='.22'>" + bandera + "</text></svg>";
+    e.style.setProperty("--ban", 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+  }
+  setInterval(() => {
+    if (txSrc) fondo("txIn", txSrc.flag);
+    if (txDst && !document.getElementById("txPop").hidden) fondo("txPopText", txDst.flag);
+    fondo("txRespTxt", "🇲🇽");
+  }, 300);
+})();
+</script>
 </body>
 
 
