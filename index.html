@@ -2798,6 +2798,83 @@ Object.assign(LOCALE, { pl: "pl-PL", he: "he-IL", cs: "cs-CZ", el: "el-GR" });
 .barraQR>*{display:flex;align-items:center;justify-content:center;min-height:48px;padding:4px 8px;border:0;border-radius:14px;background:#FFBF00;color:#1A1200;font-size:13px;font-weight:800;text-align:center;line-height:1.2;text-decoration:none}
 </style>
 <script>
+<!-- ===== MEDIA LUNA: QR + DIRECTORIO (cada 20 s, dura 5 s) ===== -->
+<style>
+.barraQR{display:none!important}
+#txModal #txMain #txMic,#txModal #txPop #txTurno{min-height:200px;padding-bottom:62px}
+#lunaQR{position:fixed;z-index:110;height:54px;display:grid;grid-template-columns:1fr 1fr;direction:ltr;visibility:hidden;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s,visibility 0s .3s}
+#lunaQR.ver{visibility:visible;opacity:1;transform:none;transition:opacity .3s,transform .3s}
+#lunaQR>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#lunaQR>button,#lunaQR>a{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;min-width:0;padding:0 8px 9px;border:0;background:none;color:#fff;font:700 12px/1.15 system-ui,sans-serif;text-align:center;text-decoration:none;text-shadow:0 1px 4px #000;cursor:pointer}
+#lunaQR>button{padding-left:28px}
+#lunaQR>a{padding-right:28px}
+#lunaQR i{flex:none;width:18px;height:18px}
+#lunaQR i svg{width:18px;height:18px;fill:none;stroke:#FFC233;stroke-width:2;stroke-linejoin:round}
+#lunaQR span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+<div id="lunaQR">
+  <svg viewBox="0 0 304 56" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 56C12 20 74 1 152 1s140 19 152 55Z" fill="rgba(6,30,42,.82)"/>
+    <path d="M0 56C12 20 74 1 152 1s140 19 152 55" fill="none" stroke="#FFC233" stroke-width="3" vector-effect="non-scaling-stroke"/>
+    <path d="M152 14v34" stroke="rgba(255,255,255,.4)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <button type="button"><i><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v.1M17 21h4v-3"/></svg></i><span></span></button>
+  <a target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 10l3-7h14l3 7zM10 21v-6h4v6"/></svg></i><span></span></a>
+</div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  // idioma: [QR, directorio, visita]
+  const T = {
+    es:["Código QR","Directorio de negocios","Visita"], en:["QR code","Business directory","Visit"],
+    fr:["Code QR","Annuaire","Visiter"], de:["QR-Code","Verzeichnis","Besuche"],
+    ja:["QRコード","ディレクトリ","訪問："], ko:["QR 코드","업체 디렉터리","방문:"],
+    hi:["QR कोड","निर्देशिका","देखें:"], "zh-CN":["二维码","商家目录","访问"],
+    ru:["QR-код","Каталог","Посетить"], pt:["QR code","Diretório","Visite"],
+    it:["Codice QR","Elenco attività","Visita"], ar:["رمز QR","دليل الأعمال","زيارة"],
+    nl:["QR-code","Bedrijvengids","Bezoek"], sv:["QR-kod","Företagskatalog","Besök"],
+    tr:["QR kod","İşletme rehberi","Ziyaret et:"]
+  };
+  const luna = $("lunaQR"), qr = luna.querySelector("button"), dir = luna.querySelector("a");
+  const idioma = () => {
+    const c = $("txPop").hidden ? txUI() : txDst.code;
+    return c === "yua" ? "es" : c;
+  };
+
+  qr.onclick = () => {
+    const c = idioma(), antes = window.uiCode, h = document.documentElement;
+    window.uiCode = () => c;
+    h.setAttribute("lang", h.lang);
+    setTimeout(() => { $("qrx-open").click(); window.uiCode = antes; }, 0);
+  };
+
+  function textos() {
+    const c = idioma(), t = T[c] || T.en;
+    let nombre = "";
+    try { if (!$("qrx-dir3").hidden) nombre = JSON.parse(localStorage.getItem("qrxOrigen")).n; } catch (e) {}
+    qr.querySelector("span").textContent = t[0];
+    dir.querySelector("span").textContent = nombre ? t[2] + " " + nombre : t[1];
+    const u = new URL($("qrx-dir").href);
+    u.searchParams.set("lang", c);
+    dir.href = u.href;
+  }
+
+  let hasta = 0;
+  function colocar() {
+    const b = $($("txPop").hidden ? "txMic" : "txTurno"), r = b && b.getBoundingClientRect();
+    const ver = Date.now() < hasta && r && r.width && !txRecOn;
+    if (ver) {
+      luna.style.left = (r.left + 4) + "px";
+      luna.style.width = (r.width - 8) + "px";
+      luna.style.top = (r.bottom - 58) + "px";
+    }
+    luna.classList.toggle("ver", !!ver);
+    if (Date.now() < hasta) requestAnimationFrame(colocar);
+  }
+  function mostrar() { textos(); hasta = Date.now() + 5000; colocar(); }
+  setTimeout(() => { mostrar(); setInterval(mostrar, 20000); }, 4000);
+})();
+</script>
 
 </body>
 
