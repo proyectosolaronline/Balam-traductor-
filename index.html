@@ -2773,6 +2773,23 @@ Object.assign(LOCALE, { pl: "pl-PL", he: "he-IL", cs: "cs-CZ", el: "el-GR" });
   }).observe(lista, { childList: true });
 })();
 </script>
+  <script>
+/* completa el país en inglés de los idiomas nuevos */
+(function () {
+  const EN = {"🇵🇱":"Poland","🇮🇱":"Israel","🇨🇿":"Czechia","🇬🇷":"Greece"};
+  const lista = document.getElementById("txPickList");
+  new MutationObserver(() => {
+    lista.querySelectorAll(".lang-option").forEach(f => {
+      const nombre = EN[f.querySelector(".lang-flag").textContent];
+      if (!nombre) return;
+      let s = f.querySelector(".pais-en");
+      if (!s) { s = document.createElement("span"); s.className = "pais-en"; f.append(s); }
+      s.textContent = nombre;
+      s.style.marginInlineStart = "auto";
+    });
+  }).observe(lista, { childList: true });
+})();
+  </script>
 </body>
 
 
