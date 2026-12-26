@@ -1833,7 +1833,7 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
     "zh-CN":"这些翻译可能有错误。"
   };
   const texto = () => T[uiCode()] || T.en;
-    const pintar = () => document.querySelectorAll(".leyenda").forEach(n => n.textContent = "⚠️ " + (n.closest("#txModal") ? (T[txUI()] || T.en) : texto()));
+        const pintar = () => document.querySelectorAll(".leyenda").forEach(n => n.textContent = "⚠️ " + (n.closest("#txPop") && txDst ? (T[txDst.code === "yua" ? "es" : txDst.code] || T.en) : n.closest("#txModal") ? (T[txUI()] || T.en) : texto()));
   ["resultEs","resultMaya","tempResultText","txOut","txPopText","comContent"].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -1843,6 +1843,7 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
   new MutationObserver(pintar).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   pintar();
     new MutationObserver(pintar).observe(document.getElementById("txModal"), { attributes: true, attributeFilter: ["dir"] });
+    new MutationObserver(pintar).observe(document.getElementById("txPop"), { attributes: true, attributeFilter: ["hidden"] });
   // también viaja en los mensajes de WhatsApp
   const abrir = window.open;
   window.open = function (url, ...r) {
