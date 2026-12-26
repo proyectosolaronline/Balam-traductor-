@@ -2992,6 +2992,41 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   reinicia();
 })();
 </script>
+  <style>
+#txModal #txMain{position:relative}
+#txModal #txIn{padding-bottom:50px;margin-bottom:8px}
+#txModal #camFoto2,#txModal #txIn~.kbxBtn{position:absolute;z-index:2;height:38px;margin:0}
+#txModal #camFoto2{display:flex;align-items:center;gap:4px;max-width:44%;padding:0 8px;border:0;border-radius:999px;background:#FFBF00;color:#1A1200;font-size:12px;font-weight:800;line-height:1.1;text-align:start}
+#camFoto2 span{font-size:20px}
+#txModal #txIn~.kbxBtn{max-width:44%;padding:0 8px;font-size:12px;line-height:1.1}
+</style>
+<script>
+/* botón de cámara DENTRO del cuadro de texto, a la izquierda del teclado */
+(function () {
+  const $ = id => document.getElementById(id);
+  const inp = $("txIn"), original = $("camAbrir");
+  if (!inp || !original) return;
+  const b = document.createElement("button");
+  b.type = "button"; b.id = "camFoto2";
+  b.innerHTML = "<span>📷</span><small></small>";
+  b.onclick = () => original.click();   // abre la misma cámara de siempre
+  inp.after(b);
+  const TXT = {es:"Traductor desde imagen",en:"Translate from image",fr:"Traduire une image",de:"Bild übersetzen",ja:"画像から翻訳",ko:"이미지 번역",hi:"तस्वीर से अनुवाद","zh-CN":"图片翻译",ru:"Перевод с фото",pt:"Traduzir imagem",it:"Traduci immagine",ar:"ترجمة من صورة",nl:"Uit foto vertalen",sv:"Översätt bild",tr:"Görselden çevir"};
+  function acomodar() {
+    const k = document.querySelector("#txIn ~ .kbxBtn");
+    const ver = inp.offsetHeight > 0;
+    b.style.display = ver ? "flex" : "none";
+    if (!ver) return;
+    b.lastChild.style.fontSize = "11px";
+    b.lastChild.textContent = TXT[txUI()] || TXT.en;
+    const y = inp.offsetTop + inp.offsetHeight - 44 + "px";
+    b.style.top = y; b.style.left = inp.offsetLeft + 8 + "px";
+    if (k) { k.style.top = y; k.style.left = inp.offsetLeft + inp.offsetWidth - k.offsetWidth - 8 + "px"; }
+  }
+  setInterval(acomodar, 300);
+  acomodar();
+})();
+</script>
 </body>
 
 
