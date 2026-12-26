@@ -3249,6 +3249,69 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   }).observe(caja, { attributes: true, attributeFilter: ["class"] });
 })();
 </script>
+  <!-- ===== CÓDIGO QR: VENDEDOR / TURISTA ===== -->
+<style>
+#qrSel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+#qrSel button{min-height:50px;border:2px solid var(--line,#d8e2e0);border-radius:14px;background:var(--surface,#fff);color:var(--ink,#111);font:800 15px system-ui,sans-serif}
+#qrSel button.sel{background:#FFBF00;border-color:#FFBF00;color:#1A1200}
+@media print{body.qrx-printing #qrSel{display:none}}
+</style>
+<script>
+(function () {
+  const LINKS = {
+    vendedor: "https://proyectosolaronline.github.io/Balam-traductor-/",
+    turista:  "https://proyectosolaronline.github.io/My-traductor-a-maya/"
+  };
+  const $ = id => document.getElementById(id);
+  const ventana = $("qrx-ov");
+  let cual = "turista", generador = null, abierta = false;
+
+  const sel = document.createElement("div");
+  sel.id = "qrSel";
+  sel.innerHTML = '<button type="button" data-q="vendedor">QR vendedor</button><button type="button" data-q="turista">QR turista</button>';
+  $("qrx-box").before(sel);
+
+  // el traductor se lleva el negocio de origen (dura 24 horas)
+  function enlace() {
+    let u = LINKS[cual];
+    try {
+      const o = JSON.parse(localStorage.getItem("qrxOrigen"));
+      if (o && o.n && o.u && Date.now() - o.t < 86400000)
+        u += "?n=" + encodeURIComponent(o.n) + "&u=" + encodeURIComponent(o.u);
+    } catch (e) {}
+    return u;
+  }
+
+  function dibujar() {
+    const u = enlace();
+    sel.querySelectorAll("button").forEach(b => {
+      b.classList.toggle("sel", b.dataset.q === cual);
+      b.setAttribute("aria-pressed", b.dataset.q === cual);
+    });
+    $("qrx-url").textContent = u;
+    try {
+      if (!generador) {
+        const linea = $("qrx-js").textContent.split("\n").find(l => l.trim().startsWith("var qrcode=function"));
+        generador = new Function(linea + ";return qrcode")();
+      }
+      const q = generador(0, "M"); q.addData(u); q.make();
+      $("qrx-box").innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+    } catch (e) { $("qrx-box").textContent = u; }
+  }
+
+  sel.onclick = e => {
+    const b = e.target.closest("button");
+    if (b) { cual = b.dataset.q; dibujar(); }
+  };
+
+  // cada vez que se abre la ventana, empieza en "QR turista"
+  new MutationObserver(() => {
+    const ahora = ventana.classList.contains("open");
+    if (ahora && !abierta) { cual = "turista"; dibujar(); }
+    abierta = ahora;
+  }).observe(ventana, { attributes: true, attributeFilter: ["class"] });
+})();
+    </script>
 </body>
 
 
