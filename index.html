@@ -2797,7 +2797,7 @@ Object.assign(LOCALE, { pl: "pl-PL", he: "he-IL", cs: "cs-CZ", el: "el-GR" });
 .barraQR.ver{visibility:visible}
 .barraQR>*{display:flex;align-items:center;justify-content:center;min-height:48px;padding:4px 8px;border:0;border-radius:14px;background:#FFBF00;color:#1A1200;font-size:13px;font-weight:800;text-align:center;line-height:1.2;text-decoration:none}
 </style>
-<script>
+
 <!-- ===== MEDIA LUNA: QR + DIRECTORIO (cada 20 s, dura 5 s) ===== -->
 <style>
 .barraQR{display:none!important}
@@ -2872,7 +2872,7 @@ Object.assign(LOCALE, { pl: "pl-PL", he: "he-IL", cs: "cs-CZ", el: "el-GR" });
     if (Date.now() < hasta) requestAnimationFrame(colocar);
   }
   function mostrar() { textos(); hasta = Date.now() + 5000; colocar(); }
-  setTimeout(() => { mostrar(); setInterval(mostrar, 20000); }, 4000);
+  mostrar(); setInterval(mostrar, 20000);
 })();
 </script>
 
