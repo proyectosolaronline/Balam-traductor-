@@ -3183,7 +3183,72 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   addEventListener("resize", acomodar);
 })();
 </script>
+<!-- ===== ANIMACIÓN: "¿DE DÓNDE ERES?" UNA POR UNA ===== -->
+<style>
+.preVuela{position:fixed;z-index:140;white-space:nowrap;pointer-events:none;padding:2px 10px;border-radius:10px;background:#FFBF00;color:#1A1200;font-size:12.5px;font-weight:800;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+</style>
+<script>
+(function () {
+  const SUBIR = 350;     // milisegundos que tarda en subir o en regresar
+  const PARPADEO = 300;  // milisegundos de cada parpadeo
+  const VECES = 3;       // cuántas veces parpadea
+  const caja = document.getElementById("paisBox");
+  const preguntas = document.getElementById("paisPreg");
+  const banderas = document.getElementById("paisGrid");
+  let vuelta = 0, abierto = false, copia = null, original = null;
 
+  const terminar = a => a.finished.catch(() => {});
+  function limpiar() {
+    if (copia) copia.remove();
+    if (original) original.style.visibility = "";
+    copia = original = null;
+  }
+
+  async function volar(frase) {
+    const r = frase.getBoundingClientRect();
+    original = frase;
+    copia = document.createElement("span");
+    copia.className = "preVuela"; copia.dir = "auto"; copia.textContent = frase.textContent;
+    caja.appendChild(copia);
+    const ancho = copia.offsetWidth, alto = copia.offsetHeight;
+    const x = r.left + r.width / 2 - ancho / 2, y = r.top + r.height / 2 - alto / 2;
+    copia.style.left = x + "px"; copia.style.top = y + "px";
+    frase.style.visibility = "hidden";
+
+    // destino: al centro, justo arriba de las primeras 3 banderas
+    const escala = Math.min(2.3, (innerWidth - 20) / ancho);
+    const dx = innerWidth / 2 - (x + ancho / 2);
+    const dy = banderas.getBoundingClientRect().top - (alto * escala) / 2 - (y + alto / 2);
+    const lugar = "translate(0px,0px) scale(1)";
+    const arriba = "translate(" + dx + "px," + dy + "px) scale(" + escala + ")";
+    const c = copia;
+
+    await terminar(c.animate([{ transform: lugar }, { transform: arriba }], { duration: SUBIR, easing: "ease-out", fill: "forwards" }));
+    await terminar(c.animate([{ opacity: 1 }, { opacity: .15 }, { opacity: 1 }], { duration: PARPADEO, iterations: VECES }));
+    await terminar(c.animate([{ transform: arriba }, { transform: lugar }], { duration: SUBIR, easing: "ease-in", fill: "forwards" }));
+  }
+
+  async function desfilar(mia) {
+    let i = 0;
+    while (mia === vuelta) {
+      const frases = preguntas.children;
+      if (!frases.length) return;
+      await volar(frases[i++ % frases.length]);
+      if (mia !== vuelta) return;
+      limpiar();
+    }
+  }
+
+  new MutationObserver(() => {
+    const ahora = caja.classList.contains("open");
+    if (ahora === abierto) return;
+    abierto = ahora; vuelta++;
+    if (copia) copia.getAnimations().forEach(a => a.cancel());
+    limpiar();
+    if (ahora) { const mia = vuelta; setTimeout(() => { if (mia === vuelta) desfilar(mia); }, 400); }
+  }).observe(caja, { attributes: true, attributeFilter: ["class"] });
+})();
+</script>
 </body>
 
 
