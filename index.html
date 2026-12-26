@@ -2721,6 +2721,25 @@ ${F}:not(.ver) :is(#camFoto,#camTexto,#camAcc1,#camTrad){display:none}
 #txModal .cara small{font-size:12px}
 #txModal #txCaraMain{margin:calc(6px + env(safe-area-inset-top)) 0 6px}
 </style>
+  <style>
+#txPickList .pais-en{margin-inline-start:auto;padding-inline-start:8px;font-size:14px;font-weight:700;text-align:end;direction:ltr}
+</style>
+<script>
+/* país en inglés a la derecha, en "Otro idioma" */
+(function () {
+  const EN = {"🇺🇸":"United States","🇫🇷":"France","🇩🇪":"Germany","🇯🇵":"Japan","🇰🇷":"South Korea","🇮🇳":"India","🇨🇳":"China","🇷🇺":"Russia","🇲🇽":"Mexico","🇧🇷":"Brazil","🇮🇹":"Italy","🇸🇦":"Saudi Arabia","🇳🇱":"Netherlands","🇸🇪":"Sweden","🇹🇷":"Turkey"};
+  const lista = document.getElementById("txPickList");
+  new MutationObserver(() => {
+    lista.querySelectorAll(".lang-option").forEach(f => {
+      if (f.querySelector(".pais-en")) return;
+      const s = document.createElement("span");
+      s.className = "pais-en";
+      s.textContent = EN[f.querySelector(".lang-flag").textContent] || "";
+      f.append(s);
+    });
+  }).observe(lista, { childList: true });
+})();
+</script>
 </body>
 
 
