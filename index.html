@@ -2985,7 +2985,7 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
     const turista = !pop.hidden && pop.classList.contains("turista");
     c.style.display = turista ? "flex" : "none";
     const hablando = window.speechSynthesis && speechSynthesis.speaking;
-    if (!turista || txRecOn || txBusy || hablando) return reinicia();
+        if (!turista || txRecOn || txBusy || hablando || document.getElementById("paisBox")?.classList.contains("open")) return reinicia();
     if (s >= SEGUNDOS) { reinicia(); txBack(); return; }
     s++; pinta();
   }, 1000);
@@ -3027,6 +3027,163 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   acomodar();
 })();
 </script>
+  <!-- ===== PANTALLA FIJA + PAÍS DEL TURISTA ===== -->
+<style>
+/* la pantalla no se desliza: solo el texto, dentro de su cuadro */
+#txModal .sheet{height:100dvh;overflow:hidden;overscroll-behavior:none}
+#txModal #txMain{height:calc(100dvh - env(safe-area-inset-bottom));min-height:0;overflow:hidden}
+#txModal #txPick{height:100%;overflow-y:auto;padding-bottom:16px}
+#txModal #txIn{flex:1 1 0;min-height:56px;resize:none}
+#txResp{flex:1 1 0;min-height:0;overflow:hidden;justify-content:flex-start;padding:10px 14px;gap:6px}
+#txResp>*{flex:none}
+#txModal #txRespTxt{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+#txRespOrig{max-height:2.8em;overflow-y:auto}
+#txRespOir{min-height:44px}
+#txModal #txPop{overflow:hidden;overscroll-behavior:none;gap:8px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#txModal #txPop>*{flex:none}
+#txModal #txPop>.tx-pop-text{flex:1 1 0;min-height:70px;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:14px}
+#txModal #txPop>.tx-pop-de{max-height:2.8em;overflow-y:auto}
+#txModal #txPop .leyenda{margin:0}
+#txModal #txPop .turno{position:static;margin-top:0;min-height:112px}
+#txModal #txPop .turno svg{width:54px;height:54px}
+.turista>.cara i{font-size:40px!important}
+.turista>.cara{gap:2px!important}
+@media (max-height:700px){
+  #txModal #txPop .turno{min-height:80px;font-size:17px;gap:4px;padding:6px}
+  #txModal #txPop .turno svg{width:34px;height:34px}
+  .turista>.cara{flex-direction:row!important;gap:8px!important}
+  .turista>.cara i{font-size:30px!important}
+  #txModal #txMain .tx-row .chip.ptt{min-height:96px;font-size:17px;gap:4px}
+  #txModal #txMain .tx-row .chip.ptt svg{width:44px;height:44px}
+  #txModal #txMain .camM{margin:4px 0}
+  #txModal #txMain .camM .chip{min-height:40px;height:40px}
+}
+#txModal #txMain .tx-row .chip.ptt,#txModal #txPop .turno{padding-bottom:24px}
+#txModal #txPop>.tx-pop-de{padding-inline-end:46px}
+.filaFin{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#txModal .filaFin>button{width:100%;min-width:0;height:auto;min-height:56px;padding:4px 8px;border-radius:16px;font-size:15px;font-weight:800;line-height:1.2}
+#txPaisBtn{background:#FFBF00;color:#1A1200}
+.vendedor #txPaisBtn{display:none}
+.vendedor .filaFin{grid-template-columns:1fr}
+/* pantalla completa de países */
+#paisBox{position:fixed;inset:0;z-index:130;display:none;flex-direction:column;gap:8px;height:100dvh;box-sizing:border-box;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));background:#1d0b45;color:#fff}
+#paisBox.open{display:flex}
+#paisPreg{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:1px 8px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.12);font-size:12.5px;line-height:1.35;font-weight:700;text-align:center}
+#paisGrid{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(58px,1fr);gap:6px}
+#paisGrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:2px 4px;border:2px solid transparent;border-radius:14px;background:#fff;color:#111;line-height:1.15;text-align:center}
+#paisGrid button.sel{border-color:#FFBF00;background:#fff3c4}
+#paisGrid i{font-style:normal;font-size:clamp(22px,4.2dvh,34px);line-height:1.1}
+#paisGrid b{font-size:12.5px;overflow-wrap:anywhere}
+#paisGrid small{font-size:10.5px;color:#555}
+#paisX{flex:none;height:52px;border:0;border-radius:16px;background:#FFBF00;color:#1A1200;font-size:16px;font-weight:800}
+@media (max-height:700px){#paisPreg{font-size:11px;line-height:1.28;padding:5px 8px}#paisGrid{grid-auto-rows:minmax(48px,1fr);gap:4px}#paisGrid i{font-size:20px}#paisGrid b{font-size:12px}#paisGrid small{display:none}#paisX{height:44px}}
+</style>
+<div id="paisBox" role="dialog" aria-modal="true" aria-label="¿De dónde eres?">
+  <div id="paisPreg"></div>
+  <div id="paisGrid"></div>
+  <button type="button" id="paisX">← Regresar</button>
+</div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  // código: [pregunta, país en su idioma, país en español]
+  const P = {
+    en:["Where are you from?","United States","Estados Unidos"],
+    es:["¿De dónde eres?","México","México"],
+    fr:["D’où venez-vous ?","France","Francia"],
+    de:["Woher kommst du?","Deutschland","Alemania"],
+    it:["Di dove sei?","Italia","Italia"],
+    pt:["De onde você é?","Brasil","Brasil"],
+    nl:["Waar kom je vandaan?","Nederland","Países Bajos"],
+    sv:["Var kommer du ifrån?","Sverige","Suecia"],
+    pl:["Skąd jesteś?","Polska","Polonia"],
+    cs:["Odkud jste?","Česko","Chequia"],
+    el:["Από πού είστε;","Ελλάδα","Grecia"],
+    ru:["Откуда вы?","Россия","Rusia"],
+    tr:["Nerelisiniz?","Türkiye","Turquía"],
+    he:["מאיפה אתם?","ישראל","Israel"],
+    ar:["من أين أنت؟","السعودية","Arabia Saudita"],
+    hi:["आप कहाँ से हैं?","भारत","India"],
+    "zh-CN":["你来自哪里？","中国","China"],
+    ja:["どこから来ましたか？","日本","Japón"],
+    ko:["어디에서 오셨어요?","대한민국","Corea del Sur"]
+  };
+  const idiomas = () => Object.keys(P).map(c => mainLanguages.concat(otherLanguages).find(l => l.code === c)).filter(Boolean);
+  const nodo = (tag, texto) => { const e = document.createElement(tag); e.textContent = texto; e.dir = "auto"; return e; };
+
+  /* --- botón junto a "Regresar a traducir" --- */
+  const regresar = $("txPopBack"), fila = document.createElement("div"), boton = document.createElement("button");
+  fila.className = "filaFin";
+  boton.type = "button"; boton.id = "txPaisBtn"; boton.textContent = "🌎 ¿De dónde eres?";
+  regresar.before(fila);
+  fila.append(regresar, boton);
+
+  const cerrar = () => $("paisBox").classList.remove("open");
+  function abrir() {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    $("paisPreg").replaceChildren(...idiomas().map(l => nodo("span", P[l.code][0])));
+    $("paisGrid").replaceChildren(...idiomas().map(l => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.code = l.code;
+      if (l.code === txDst.code) b.className = "sel";
+      b.append(nodo("i", l.flag), nodo("b", P[l.code][1]), nodo("small", P[l.code][2] + " · " + l.name));
+      b.onclick = () => elegir(l);
+      return b;
+    }));
+    $("paisBox").classList.add("open");
+    $("paisGrid").scrollTop = 0;
+  }
+
+  /* al elegir país, la misma frase se traduce a ese idioma */
+  async function elegir(l) {
+    if (txBusy) return;
+    cerrar();
+    const dicho = $("txIn").value.trim();
+    if (l.code === txSrc.code) {          // turista que habla español: no hay que traducir
+      txSet(dicho);
+      $("txPopText").textContent = dicho;
+      $("txPopLang").textContent = l.flag + " " + l.name;
+      speak(dicho, LOCALE[l.code]);
+      return;
+    }
+    const antes = txDst, previo = $("txPopText").textContent;
+    txDst = l; txElegido = l; window.txCambio = true; txShow();
+    await txTranslate();
+    if (!txResult) { txDst = antes; txSet(previo); txShow(); }   // falló: queda como estaba
+  }
+  boton.onclick = abrir;
+  $("paisX").onclick = cerrar;
+  window.addEventListener("popstate", cerrar);
+
+  /* --- letra que se ajusta al cuadro --- */
+  function ajustar(e, max, min) {
+    if (!e || !e.clientHeight) return;
+    let n = max;
+    e.style.fontSize = n + "px";
+    while (n > min && e.scrollHeight > e.clientHeight + 1) e.style.fontSize = --n + "px";
+    e.scrollTop = 0;
+  }
+  let pendiente = 0;
+  const acomodar = () => {
+    cancelAnimationFrame(pendiente);
+    pendiente = requestAnimationFrame(() => {
+      ajustar($("txPopText"), Math.min(38, Math.round(innerWidth * .09)), 17);
+      ajustar($("txRespTxt"), 32, 17);
+    });
+  };
+  const vigia = new MutationObserver(acomodar);
+  ["txPopText", "txRespTxt", "txRespOrig", "txPopDe"].forEach(id => vigia.observe($(id), { childList: true }));
+  ["txPop", "txResp"].forEach(id => vigia.observe($(id), { attributes: true, attributeFilter: ["hidden", "class"] }));
+  if (window.ResizeObserver) {
+    const tam = new ResizeObserver(acomodar);
+    tam.observe($("txPopText")); tam.observe($("txRespTxt"));
+  }
+  const hablar = window.txHablar;
+  window.txHablar = function () { hablar.apply(this, arguments); acomodar(); };
+  addEventListener("resize", acomodar);
+})();
+</script>
+
 </body>
 
 
