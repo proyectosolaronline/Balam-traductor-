@@ -2961,20 +2961,37 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   }, 300);
 })();
 </script>
-  <script>
-/* pantalla del turista: regresa sola a los 10 segundos */
+  <style>
+#cuenta{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top));right:10px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#cuenta b{width:32px;height:32px;border-radius:50%;background:#26105a;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
+</style>
+<script>
+/* pantalla del turista: contador circular y regreso al vendedor */
 (function () {
+  const SEGUNDOS = 10;   // ← AQUÍ CAMBIAS EL TIEMPO DE REGRESO
   const pop = document.getElementById("txPop");
+  const c = document.createElement("div");
+  c.id = "cuenta"; c.innerHTML = "<b></b>";
+  pop.append(c);
   let s = 0;
-  pop.addEventListener("pointerdown", () => s = 0, true);
-  pop.addEventListener("scroll", () => s = 0, true);
+  const pinta = () => {
+    c.firstChild.textContent = SEGUNDOS - s;
+    c.style.background = "conic-gradient(#FFBF00 " + (SEGUNDOS - s) * 360 / SEGUNDOS + "deg, rgba(255,255,255,.25) 0)";
+  };
+  const reinicia = () => { s = 0; pinta(); };
+  pop.addEventListener("pointerdown", reinicia, true);
+  pop.addEventListener("scroll", reinicia, true);
   setInterval(() => {
+    const turista = !pop.hidden && pop.classList.contains("turista");
+    c.style.display = turista ? "flex" : "none";
     const hablando = window.speechSynthesis && speechSynthesis.speaking;
-    if (pop.hidden || !pop.classList.contains("turista") || txRecOn || txBusy || hablando) { s = 0; return; }
-    if (++s >= 10) { s = 0; txBack(); }
+    if (!turista || txRecOn || txBusy || hablando) return reinicia();
+    if (s >= SEGUNDOS) { reinicia(); txBack(); return; }
+    s++; pinta();
   }, 1000);
+  reinicia();
 })();
-  </script>
+</script>
 </body>
 
 
