@@ -2747,6 +2747,32 @@ ${F}:not(.ver) :is(#camFoto,#camTexto,#camAcc1,#camTrad){display:none}
 #txModal .tx-pop.turista{background:linear-gradient(rgba(91,33,182,.55),rgba(38,12,82,.75)),url("imagen/fondo_pantalla.jpg") center/cover,#061318}
 #txModal #txMain .tx-row-mic{background:linear-gradient(rgba(3,40,32,.75),rgba(3,40,32,.9)),url("imagen/fondo_pantalla.jpg") center bottom/cover,#061318}
   </style>
+  <style>
+#txPickList .pais-en{margin-inline-start:auto;padding-inline-start:8px;font-size:14px;font-weight:700;text-align:end;direction:ltr}
+</style>
+<script>
+/* idiomas nuevos + país en inglés en "Otro idioma" */
+otherLanguages.push(
+  { code: "pl", name: "Polski", country: "Polska", flag: "🇵🇱" },
+  { code: "he", name: "עברית", country: "ישראל", flag: "🇮🇱" },
+  { code: "cs", name: "Čeština", country: "Česko", flag: "🇨🇿" },
+  { code: "el", name: "Ελληνικά", country: "Ελλάδα", flag: "🇬🇷" }
+);
+Object.assign(LOCALE, { pl: "pl-PL", he: "he-IL", cs: "cs-CZ", el: "el-GR" });
+(function () {
+  const EN = {"🇺🇸":"United States","🇫🇷":"France","🇩🇪":"Germany","🇯🇵":"Japan","🇰🇷":"South Korea","🇮🇳":"India","🇨🇳":"China","🇷🇺":"Russia","🇲🇽":"Mexico","🇧🇷":"Brazil","🇮🇹":"Italy","🇸🇦":"Saudi Arabia","🇳🇱":"Netherlands","🇸🇪":"Sweden","🇹🇷":"Turkey","🇵🇱":"Poland","🇮🇱":"Israel","🇨🇿":"Czechia","🇬🇷":"Greece"};
+  const lista = document.getElementById("txPickList");
+  new MutationObserver(() => {
+    lista.querySelectorAll(".lang-option").forEach(f => {
+      if (f.querySelector(".pais-en")) return;
+      const s = document.createElement("span");
+      s.className = "pais-en";
+      s.textContent = EN[f.querySelector(".lang-flag").textContent] || "";
+      f.append(s);
+    });
+  }).observe(lista, { childList: true });
+})();
+</script>
 </body>
 
 
