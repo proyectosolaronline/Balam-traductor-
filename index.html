@@ -2961,6 +2961,20 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   }, 300);
 })();
 </script>
+  <script>
+/* pantalla del turista: regresa sola a los 10 segundos */
+(function () {
+  const pop = document.getElementById("txPop");
+  let s = 0;
+  pop.addEventListener("pointerdown", () => s = 0, true);
+  pop.addEventListener("scroll", () => s = 0, true);
+  setInterval(() => {
+    const hablando = window.speechSynthesis && speechSynthesis.speaking;
+    if (pop.hidden || !pop.classList.contains("turista") || txRecOn || txBusy || hablando) { s = 0; return; }
+    if (++s >= 10) { s = 0; txBack(); }
+  }, 1000);
+})();
+  </script>
 </body>
 
 
