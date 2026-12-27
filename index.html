@@ -3344,6 +3344,119 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   }).observe(caja, { attributes: true, attributeFilter: ["class"] });
 })();
   </script>
+  <!-- ===== 8 PAÍSES DE 2 EN 2 + OTROS PAÍSES + QR ===== -->
+<style>
+#paisGrid{grid-template-columns:repeat(2,1fr)!important;grid-auto-rows:minmax(44px,1fr)!important}
+#paisGrid small{display:none}
+#paisGrid i{font-size:clamp(22px,4.4dvh,38px)!important}
+#paisGrid b{font-size:13px!important}
+#paisGrid .principal i{font-size:clamp(32px,7dvh,56px)!important}
+#paisGrid .principal b{font-size:15px!important}
+#paisGrid:not(.verOtros) button[data-code]:not(.principal),#paisGrid.verOtros .principal{display:none}
+#paisGrid button.sel{border-color:transparent;background:#fff}
+#paisGrid button.pum{position:relative;z-index:1;border-color:#FF7A00;background:#FFE066;animation:pum .5s ease-in-out 3}
+@keyframes pum{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,191,0,.9)}40%{transform:scale(1.08);box-shadow:0 0 0 7px rgba(255,191,0,.35)}}
+#paisGrid #paisMas{grid-column:1;background:#22b5a6;color:#03231f;font-size:15px;font-weight:800}
+#paisQR{grid-column:2;grid-row:span 2;gap:4px;border:0;animation:paisColor 3s steps(1) infinite}
+#paisQR svg{flex:none;width:clamp(42px,9dvh,70px);height:clamp(42px,9dvh,70px);fill:currentColor}
+#paisQR span{min-width:0;font-size:12px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+#paisGrid #paisX{grid-column:1;height:auto;padding:2px;border:0;border-radius:14px;background:#FFBF00;color:#1A1200;font-size:15px}
+@keyframes paisColor{0%{background:#FFBF00;color:#1A1200}25%{background:#D62839;color:#fff}50%{background:#0F6E56;color:#fff}75%{background:#534AB7;color:#fff}}
+</style>
+<script>
+(function () {
+  const M = {
+    en:"Scan to use the Maya translator",
+    es:"Escanea para usar el traductor maya",
+    fr:"Scannez pour utiliser le traducteur maya",
+    de:"Scannen und den Maya-Übersetzer nutzen",
+    it:"Scansiona per usare il traduttore maya",
+    pt:"Escaneie para usar o tradutor maia",
+    nl:"Scan om de Maya-vertaler te gebruiken",
+    sv:"Skanna för att använda mayaöversättaren",
+    pl:"Zeskanuj, aby użyć tłumacza majów",
+    cs:"Naskenujte a použijte mayský překladač",
+    el:"Σαρώστε για τον μεταφραστή Μάγια",
+    ru:"Сканируйте: переводчик майя",
+    tr:"Maya çevirmeni için tarayın",
+    he:"סרקו כדי להשתמש במתרגם המאיה",
+    ar:"امسح لاستخدام مترجم المايا",
+    hi:"माया अनुवादक के लिए स्कैन करें",
+    "zh-CN":"扫码使用玛雅语翻译器",
+    ja:"スキャンしてマヤ語翻訳を使う",
+    ko:"스캔해서 마야어 번역기 사용하기"
+  };
+  const $ = id => document.getElementById(id);
+  const rejilla = $("paisGrid"), regresar = $("paisX"), preguntas = $("paisPreg"), ventana = $("qrx-ov");
+
+  const boton = document.createElement("button");
+  boton.type = "button"; boton.id = "paisQR";
+  boton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h9v9H2zm2 2v5h5V4zm2 2h1v1H6zM13 2h9v9h-9zm2 2v5h5V4zm2 2h1v1h-1zM2 13h9v9H2zm2 2v5h5v-5zm2 2h1v1H6zM13 13h3v3h-3zm6 0h3v3h-3zm-3 3h3v3h-3zm-3 3h3v3h-3zm6 0h3v3h-3z"/></svg><span dir="auto"></span>';
+  let codigo = "en";
+  const decir = c => { codigo = M[c] ? c : "en"; boton.lastChild.textContent = M[codigo]; };
+
+  const PRINCIPALES = mainLanguages.map(l => l.code);   // los 8 principales
+  // botón de la esquina izquierda: cambia entre los 8 y los otros países
+  const mas = document.createElement("button");
+  mas.type = "button"; mas.id = "paisMas";
+  let frasesPor = [[], []];   // preguntas de los 8 principales y de los otros
+  const quitarPalpito = () => rejilla.querySelectorAll(".pum").forEach(t => t.classList.remove("pum"));
+  const ver = otros => {
+    rejilla.classList.toggle("verOtros", otros);
+    mas.textContent = otros ? "⭐ Principales" : "🌍 Otros países";
+    rejilla.scrollTop = 0;
+    // arriba solo quedan las preguntas de las banderas que se ven
+    quitarPalpito();
+    const volando = document.querySelector(".preVuela");
+    if (volando) volando.style.visibility = "hidden";
+    const frases = frasesPor[otros ? 1 : 0];
+    if (frases.length) preguntas.replaceChildren(...frases);
+  };
+  mas.onclick = () => ver(!rejilla.classList.contains("verOtros"));
+  const tarjeta = c => rejilla.querySelector('button[data-code="' + c + '"]');
+
+  // 8 principales de 2 en 2; abajo "Otros países" y Regresar, y a la derecha el QR
+  new MutationObserver(() => {
+    if (boton.parentNode === rejilla || !rejilla.children.length) return;
+    const todas = [...rejilla.querySelectorAll("button[data-code]")];
+    const frases = [...preguntas.children];       // mismo orden que las tarjetas
+    const grandes = PRINCIPALES.map(tarjeta);
+    todas.forEach((t, i) => { frases[i].dataset.code = t.dataset.code; });
+    const otras = todas.filter(t => !grandes.includes(t));
+    const frasesDe = grupo => grupo.map(t => frases[todas.indexOf(t)]);   // mismo orden que las banderas
+    frasesPor = [frasesDe(grandes), frasesDe(otras)];
+    grandes.forEach(t => t.classList.add("principal"));
+    decir(txDst && txDst.code !== "es" ? txDst.code : "en");
+    rejilla.append(...grandes, ...otras, mas, boton, regresar);
+    ver(false);
+  }).observe(rejilla, { childList: true });
+
+  // la frase que sube: su bandera palpita y el QR habla su idioma
+  new MutationObserver(() => {
+    const f = [...preguntas.children].find(e => e.style.visibility === "hidden");
+    if (!f) return;
+    quitarPalpito();
+    tarjeta(f.dataset.code).classList.add("pum");
+    decir(f.dataset.code);
+  }).observe(preguntas, { subtree: true, attributes: true, attributeFilter: ["style"] });
+
+  // al tocar: abre el QR del turista con el mensaje en su idioma
+  let antes = null;
+  boton.onclick = () => {
+    const texto = M[codigo];
+    antes = [$("qrx-title").textContent, $("qrx-hint").textContent];
+    ventana.style.zIndex = "160";
+    $("qrx-open").click();
+    $("qrx-title").textContent = texto;
+    $("qrx-hint").textContent = "";
+  };
+  new MutationObserver(() => {
+    if (ventana.classList.contains("open") || !antes) return;
+    [$("qrx-title").textContent, $("qrx-hint").textContent] = antes;
+    ventana.style.zIndex = ""; antes = null;
+  }).observe(ventana, { attributes: true, attributeFilter: ["class"] });
+})();
+</script>
 </body>
 
 
