@@ -3333,6 +3333,74 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   }).observe(ventana, { attributes: true, attributeFilter: ["class"] });
 })();
 </script>
+  <!-- ===== BOTÓN QR EN LA PANTALLA DE PAÍSES ===== -->
+<style>
+#paisQR{grid-column:span 2;grid-row:span 2;flex-direction:column;gap:4px;border:0;animation:paisColor 3s steps(1) infinite}
+#paisQR svg{flex:none;width:clamp(44px,10dvh,72px);height:clamp(44px,10dvh,72px);fill:currentColor}
+#paisQR span{font-size:13px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+#paisGrid #paisX{height:auto;padding:2px 4px;border:0;border-radius:14px;background:#FFBF00;color:#1A1200;font-size:14px}
+@keyframes paisColor{0%{background:#FFBF00;color:#1A1200}25%{background:#D62839;color:#fff}50%{background:#0F6E56;color:#fff}75%{background:#534AB7;color:#fff}}
+@media (max-height:600px){#paisGrid{grid-auto-rows:minmax(42px,1fr)!important}#paisGrid i{font-size:17px!important}#paisQR span{font-size:11px}}
+</style>
+<script>
+(function () {
+  const M = {
+    en:"Scan to use the Maya translator",
+    es:"Escanea para usar el traductor maya",
+    fr:"Scannez pour utiliser le traducteur maya",
+    de:"Scannen und den Maya-Übersetzer nutzen",
+    it:"Scansiona per usare il traduttore maya",
+    pt:"Escaneie para usar o tradutor maia",
+    nl:"Scan om de Maya-vertaler te gebruiken",
+    sv:"Skanna för att använda mayaöversättaren",
+    pl:"Zeskanuj, aby użyć tłumacza majów",
+    cs:"Naskenujte a použijte mayský překladač",
+    el:"Σαρώστε για τον μεταφραστή Μάγια",
+    ru:"Сканируйте: переводчик майя",
+    tr:"Maya çevirmeni için tarayın",
+    he:"סרקו כדי להשתמש במתרגם המאיה",
+    ar:"امسح لاستخدام مترجم المايا",
+    hi:"माया अनुवादक के लिए स्कैन करें",
+    "zh-CN":"扫码使用玛雅语翻译器",
+    ja:"スキャンしてマヤ語翻訳を使う",
+    ko:"스캔해서 마야어 번역기 사용하기"
+  };
+  const $ = id => document.getElementById(id);
+  const rejilla = $("paisGrid"), regresar = $("paisX"), preguntas = $("paisPreg"), ventana = $("qrx-ov");
+
+  const boton = document.createElement("button");
+  boton.type = "button"; boton.id = "paisQR";
+  boton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h9v9H2zm2 2v5h5V4zm2 2h1v1H6zM13 2h9v9h-9zm2 2v5h5V4zm2 2h1v1h-1zM2 13h9v9H2zm2 2v5h5v-5zm2 2h1v1H6zM13 13h3v3h-3zm6 0h3v3h-3zm-3 3h3v3h-3zm-3 3h3v3h-3zm6 0h3v3h-3z"/></svg><span dir="auto"></span>';
+  let codigo = "en";
+  const decir = c => { codigo = M[c] ? c : "en"; boton.lastChild.textContent = M[codigo]; };
+
+  // QR grande a la derecha; "Regresar" queda debajo de Corea
+  new MutationObserver(() => {
+    if (boton.parentNode === rejilla || !rejilla.children.length) return;
+    decir(txDst && txDst.code !== "es" ? txDst.code : "en");
+    rejilla.append(boton, regresar);
+  }).observe(rejilla, { childList: true });
+
+  // cambia al mismo idioma de la pregunta que sube
+  new MutationObserver(() => {
+    const i = [...preguntas.children].findIndex(e => e.style.visibility === "hidden");
+    const tarjeta = i >= 0 && rejilla.querySelectorAll("button[data-code]")[i];
+    if (tarjeta) decir(tarjeta.dataset.code);
+  }).observe(preguntas, { subtree: true, attributes: true, attributeFilter: ["style"] });
+
+  // al tocar: abre el QR del turista con el mensaje en su idioma
+  let antes = null;
+  boton.onclick = () => {
+    const texto = M[codigo];
+    antes = [$("qrx-title").textContent, $("qrx-hint").textContent];
+    ventana.style.zIndex = "160";
+    $("qrx-open").click();
+    $("qrx-title").textContent = texto;
+    $("qrx-hint").textContent = "";
+  };
+  new MutationObserver(() => {
+    if (ventana.classList.contains("open") || !antes) return;
+    [
 </body>
 
 
