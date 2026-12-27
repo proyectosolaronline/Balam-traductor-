@@ -3249,78 +3249,90 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   }).observe(caja, { attributes: true, attributeFilter: ["class"] });
 })();
 </script>
-  <!-- ===== BOTÓN QR EN LA PANTALLA DE PAÍSES ===== -->
+  <!-- ===== CÓDIGO QR: SOLO EL TRADUCTOR ===== -->
 <style>
-#paisQR{grid-column:span 2;grid-row:span 2;flex-direction:column;gap:4px;border:0;animation:paisColor 3s steps(1) infinite}
-#paisQR svg{flex:none;width:clamp(44px,10dvh,72px);height:clamp(44px,10dvh,72px);fill:currentColor}
-#paisQR span{font-size:13px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
-#paisGrid #paisX{height:auto;padding:2px 4px;border:0;border-radius:14px;background:#FFBF00;color:#1A1200;font-size:14px}
-@keyframes paisColor{0%{background:#FFBF00;color:#1A1200}25%{background:#D62839;color:#fff}50%{background:#0F6E56;color:#fff}75%{background:#534AB7;color:#fff}}
-@media (max-height:600px){#paisGrid{grid-auto-rows:minmax(42px,1fr)!important}#paisGrid i{font-size:17px!important}#paisQR span{font-size:11px}}
+#qrx-url,#qrx-hint,.qrx-acts>*:not(#qrx-close){display:none!important}
+#qrx-box{max-width:min(290px,42dvh)}
+#qrWa{margin:0 0 8px}
+#qrWa button{width:100%;min-height:50px;border:0;border-radius:16px;background:#25D366;color:#073b1c;font:800 16px system-ui,sans-serif}
+#qrNum{display:grid;grid-template-columns:76px 1fr;gap:8px;direction:ltr;margin-bottom:6px}
+#qrNum[hidden],#qrWa p[hidden]{display:none}
+#qrNum input{min-width:0;height:48px;padding:0 10px;border:1.5px solid #999;border-radius:12px;background:#fff;color:#111;font-size:16px}
+#qrWa p{font-size:13px;margin:0 0 6px}
+@media print{#qrWa{display:none}}
 </style>
 <script>
 (function () {
-  const M = {
-    en:"Scan to use the Maya translator",
-    es:"Escanea para usar el traductor maya",
-    fr:"Scannez pour utiliser le traducteur maya",
-    de:"Scannen und den Maya-Übersetzer nutzen",
-    it:"Scansiona per usare il traduttore maya",
-    pt:"Escaneie para usar o tradutor maia",
-    nl:"Scan om de Maya-vertaler te gebruiken",
-    sv:"Skanna för att använda mayaöversättaren",
-    pl:"Zeskanuj, aby użyć tłumacza majów",
-    cs:"Naskenujte a použijte mayský překladač",
-    el:"Σαρώστε για τον μεταφραστή Μάγια",
-    ru:"Сканируйте: переводчик майя",
-    tr:"Maya çevirmeni için tarayın",
-    he:"סרקו כדי להשתמש במתרגם המאיה",
-    ar:"امسح لاستخدام مترجم المايا",
-    hi:"माया अनुवादक के लिए स्कैन करें",
-    "zh-CN":"扫码使用玛雅语翻译器",
-    ja:"スキャンしてマヤ語翻訳を使う",
-    ko:"스캔해서 마야어 번역기 사용하기"
-  };
+  const TRADUCTOR = "https://proyectosolaronline.github.io/My-traductor-a-maya/";
   const $ = id => document.getElementById(id);
-  const rejilla = $("paisGrid"), regresar = $("paisX"), preguntas = $("paisPreg"), ventana = $("qrx-ov");
+  const ventana = $("qrx-ov");
+  let generador = null, abierta = false;
 
-  const boton = document.createElement("button");
-  boton.type = "button"; boton.id = "paisQR";
-  boton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h9v9H2zm2 2v5h5V4zm2 2h1v1H6zM13 2h9v9h-9zm2 2v5h5V4zm2 2h1v1h-1zM2 13h9v9H2zm2 2v5h5v-5zm2 2h1v1H6zM13 13h3v3h-3zm6 0h3v3h-3zm-3 3h3v3h-3zm-3 3h3v3h-3zm6 0h3v3h-3z"/></svg><span dir="auto"></span>';
-  let codigo = "en";
-  const decir = c => { codigo = M[c] ? c : "en"; boton.lastChild.textContent = M[codigo]; };
+  // el enlace lleva por dentro el negocio de origen (dura 24 horas)
+  function enlace() {
+    let u = TRADUCTOR;
+    try {
+      const o = JSON.parse(localStorage.getItem("qrxOrigen"));
+      if (o && o.n && o.u && Date.now() - o.t < 86400000)
+        u += "?n=" + encodeURIComponent(o.n) + "&u=" + encodeURIComponent(o.u);
+    } catch (e) {}
+    return u;
+  }
 
-  // QR grande a la derecha; "Regresar" queda debajo de Corea
-  new MutationObserver(() => {
-    if (boton.parentNode === rejilla || !rejilla.children.length) return;
-    decir(txDst && txDst.code !== "es" ? txDst.code : "en");
-    rejilla.append(boton, regresar);
-  }).observe(rejilla, { childList: true });
+  /* --- WhatsApp: con número va a ese chat; sin número, a tus contactos --- */
+  const LADA = {en:"1",fr:"33",de:"49",it:"39",pt:"55",nl:"31",sv:"46",pl:"48",cs:"420",el:"30",ru:"7",tr:"90",he:"972",ar:"966",hi:"91","zh-CN":"86",ja:"81",ko:"82",es:"52"};
+  const wa = document.createElement("div");
+  wa.id = "qrWa";
+  wa.innerHTML = '<div id="qrNum" hidden><input id="qrLada" type="tel" aria-label="Clave del país"><input id="qrTel" type="tel" autocomplete="off" placeholder="Número del turista"></div><p id="qrAviso" hidden></p><button type="button" id="qrEnviar"></button>';
+  $("qrx-box").after(wa);
 
-  // cambia al mismo idioma de la pregunta que sube
-  new MutationObserver(() => {
-    const i = [...preguntas.children].findIndex(e => e.style.visibility === "hidden");
-    const tarjeta = i >= 0 && rejilla.querySelectorAll("button[data-code]")[i];
-    if (tarjeta) decir(tarjeta.dataset.code);
-  }).observe(preguntas, { subtree: true, attributes: true, attributeFilter: ["style"] });
+  function reiniciar() {
+    $("qrNum").hidden = $("qrAviso").hidden = true;
+    $("qrTel").value = "";
+    $("qrLada").value = "+" + (LADA[txDst && txDst.code] || "1");
+    $("qrEnviar").textContent = "💬 Enviar por WhatsApp";
+  }
+  function avisar(t) { $("qrAviso").textContent = t; $("qrAviso").hidden = false; }
 
-  // al tocar: abre el QR del turista con el mensaje en su idioma
-  let antes = null;
-  boton.onclick = () => {
-    const texto = M[codigo];
-    antes = [$("qrx-title").textContent, $("qrx-hint").textContent];
-    ventana.style.zIndex = "160";
-    $("qrx-open").click();
-    $("qrx-title").textContent = texto;
-    $("qrx-hint").textContent = "";
+  $("qrEnviar").onclick = () => {
+    if ($("qrNum").hidden) {                 // primer toque: pregunta el número
+      $("qrNum").hidden = false;
+      avisar("Sin número se abren tus contactos.");
+      $("qrEnviar").textContent = "Enviar ➤";
+      return;
+    }
+    let tel = $("qrTel").value.replace(/\D/g, "");
+    const lada = $("qrLada").value.replace(/\D/g, "");
+    if ($("qrTel").value.trim().startsWith("+")) { /* ya trae la clave del país */ }
+    else if (tel) {
+      if (lada !== "39") tel = tel.replace(/^0+/, "");
+      if (tel.length < 7 || !lada) { avisar("Escribe el número completo o déjalo vacío."); return; }
+      tel = lada + tel;
+    }
+    const a = document.createElement("a");
+    a.href = "https://wa.me/" + tel + "?text=" + encodeURIComponent("Traductor Maya · Maya Translator\n" + enlace());
+    a.target = "_blank"; a.rel = "noopener"; a.click();
   };
+
+  function dibujar() {
+    const u = enlace();
+    try {
+      if (!generador) {
+        const linea = $("qrx-js").textContent.split("\n").find(l => l.trim().startsWith("var qrcode=function"));
+        generador = new Function(linea + ";return qrcode")();
+      }
+      const q = generador(0, "M"); q.addData(u); q.make();
+      $("qrx-box").innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+    } catch (e) { $("qrx-box").textContent = u; }
+  }
+
   new MutationObserver(() => {
-    if (ventana.classList.contains("open") || !antes) return;
-    [$("qrx-title").textContent, $("qrx-hint").textContent] = antes;
-    ventana.style.zIndex = ""; antes = null;
+    const ahora = ventana.classList.contains("open");
+    if (ahora && !abierta) { reiniciar(); dibujar(); }
+    abierta = ahora;
   }).observe(ventana, { attributes: true, attributeFilter: ["class"] });
 })();
-  </script>
+</script>
 </body>
 
 
