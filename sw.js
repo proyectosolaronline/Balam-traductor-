@@ -1,6 +1,6 @@
 /* Traductor Express: con señal usa la versión nueva; sin señal, la guardada */
 const PREFIJO = "express|" + self.registration.scope + "|";
-const CACHE = PREFIJO + "v2";
+const CACHE = PREFIJO + "v3";
 const ARCHIVOS = ["./", "index.html", "frases-db.js", "i18n.js", "icon-192.png",
   "banner_yucatan.png", "fondo_boton.jpg", "imagen/fondo_boton.jpg", "imagen/fondo_pantalla.jpg"];
 
