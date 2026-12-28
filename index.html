@@ -2574,9 +2574,9 @@ ${F}:not(.ver) :is(#camFoto,#camTexto,#camAcc1,#camTrad){display:none}
     "zh-CN":"分享翻译器|WhatsApp 号码|用 WhatsApp 发送|请输入完整号码|打印|上方文字|下方文字|关闭|请使用这个翻译器："
   };
   const LADA = {es:"52",en:"1",fr:"33",de:"49",it:"39",pt:"55",nl:"31",sv:"46",tr:"90",ru:"7",ar:"966",hi:"91",ja:"81",ko:"82","zh-CN":"86"};
-  const enlace = (function () { let u = MI_LINK; try { const o = JSON.parse(localStorage.getItem("qrxOrigen")); if (o && o.n && o.u && Date.now() - o.t < 86400000) u += "?n=" + encodeURIComponent(o.n) + "&u=" + encodeURIComponent(o.u); } catch (e) {} return u; })();
-      const MI_LINK = "https://proyectosolaronline.github.io/My-traductor-a-maya/";
-  const $ = id => document.getElementById(id);
+   const MI_LINK = "https://proyectosolaronline.github.io/Balam-traductor-/";
+   const enlace = (function () { let u = MI_LINK; try { const o = JSON.parse(localStorage.getItem("qrxOrigen")); if (o && o.n && o.u && Date.now() - o.t < 86400000) u += "?n=" + encodeURIComponent(o.n) + "&u=" + encodeURIComponent(o.u); } catch (e) {} return u; })();
+      const $ = id => document.getElementById(id);
   let t = [], qrListo = null, abierto = 0, toques = 0, ultimo = 0;
 
   document.head.insertAdjacentHTML("beforeend", `<style>
@@ -3054,7 +3054,7 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
 </style>
 <script>
 (function () {
-  const TRADUCTOR = "https://proyectosolaronline.github.io/My-traductor-a-maya/";
+  const TRADUCTOR = "https://proyectosolaronline.github.io/balam-traductor-/";
   const $ = id => document.getElementById(id);
   const ventana = $("qrx-ov");
   let generador = null, abierta = false;
