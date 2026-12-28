@@ -6,17 +6,18 @@
 function personalizarNegocio() {
   /* ▼▼▼ AQUÍ HACES TODOS LOS CAMBIOS ▼▼▼ */
   const CLIENTES = {
-    mary: {                                   // se abre con ?cliente=mary
-      nombre:    "Traductor artesanias maya balam",          // ← NOMBRE del negocio
-      domicilio: "Carretera costera a cancun-chichen itza", // ← DOMICILIO
-      ubicacion: "20.622310,-88.409133",          // ← UBICACIÓN: latitud,longitud
-      facebook:  "https://facebook.com/",     // ← link de FACEBOOK
-      web:       "https://proyectosolaronline.github.io/artesanias-maya-kaua-yucatan/?lang=en",      // ← LINK externo o página
-      verUbicacion: true,                     // ← false = APAGA la ubicación
-      verFacebook:  true,                     // ← false = APAGA Facebook
-      verWeb:       true                      // ← false = APAGA el link
+    const CLIENTES = {
+    mary: {                                   // clave: se abre con ?cliente=mary
+      nombre:    "Traductor artesanias maya balam",   // ← NOMBRE del negocio
+      ubicacion: "20.622310,-88.409133",              // ← GPS: latitud,longitud
+      link:      "https://proyectosolaronline.github.io/artesanias-maya-kaua-yucatan/?lang=en"   // ← LINK o WhatsApp
     }
-    // Otro cliente: pon una coma después de la } de arriba y copia el bloque
+    // Otro negocio: pon una coma después de la } de arriba
+    // y copia desde "mary: {" hasta su }, con otra clave.
+    // WhatsApp se escribe así: "https://wa.me/52" + 10 dígitos
+    // (todo junto, sin espacios)
+    // Si dejas "" en GPS o link, ese botón no aparece.
+    //
   };
   /* ▲▲▲ DE AQUÍ PARA ABAJO NO CAMBIES NADA ▲▲▲ */
 
