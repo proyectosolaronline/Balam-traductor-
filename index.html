@@ -26,6 +26,7 @@ function personalizarNegocio() {
     else id = localStorage.getItem("clienteTraductor");
   } catch (e) {}
   const c = Object.prototype.hasOwnProperty.call(CLIENTES, id) ? CLIENTES[id] : null;
+ // const c = Object.prototype.hasOwnProperty.call(CLIENTES, id) ? CLIENTES[id] : null;
 
     // ES_EXTERNO se define antes de </body>. false = todo queda normal
   const activo = () => window.ES_EXTERNO !== false;
