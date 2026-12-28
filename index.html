@@ -3479,24 +3479,24 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   const lista = caja.querySelector(".lista"), pop = $("txPop");
   let sinRed = false;
   const turista = () => (txDst.code !== "es" ? txDst : txSrc).code;
+    const texto = (es, c) => c === "es" ? es : entryFor(es)[c];
   function abrir() {
     lista.textContent = "";
-    const todas = Object.assign({}, userDB(), DB()), codigo = turista();
+    const todas = Object.assign({}, userDB(), DB());
     Object.keys(todas).forEach(es => {
-      const otra = entryFor(es)[codigo];
-      if (!otra) return;
+      const origen = texto(es, txSrc.code), destino = texto(es, txDst.code);
+      if (!origen || !destino) return;
       const b = document.createElement("button"), s = document.createElement("small");
-      b.type = "button"; b.textContent = es; s.textContent = otra; b.append(s);
+      b.type = "button"; b.dir = "auto"; b.textContent = origen; s.textContent = destino; s.dir = "auto"; b.append(s);
       b.onclick = () => {
         caja.classList.remove("ver");
-        if (txDst.code === "es") txSwap();
-        $("txIn").value = es; txSet(otra); txPopAbrir(); txHablar();
+        $("txIn").value = origen; txSet(destino); txPopAbrir(); txHablar();
       };
       lista.append(b);
     });
     if (!lista.children.length) lista.textContent = "No hay frases guardadas para este idioma.";
     caja.classList.add("ver"); aviso.style.display = "none";
-  }
+    }
   function cerrar() { caja.classList.remove("ver"); aviso.style.display = sinRed ? "block" : "none"; }
   caja.querySelector(".cerrar").onclick = cerrar;
   aviso.onclick = abrir;
