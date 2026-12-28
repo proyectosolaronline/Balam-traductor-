@@ -634,7 +634,9 @@ function buildIndex() {
     (idx.es = idx.es || new Map()).set(norm(es), es);
     for (const code in all[es]) {
       if (!all[es][code]) continue;
-      (idx[code] = idx[code] || new Map()).set(norm(all[es][code]), es);
+            idx[code] = idx[code] || new Map();
+      const n = norm(all[es][code]);
+      if (!idx[code].has(n)) idx[code].set(n, es);
     }
   }
 }
@@ -2573,7 +2575,7 @@ ${F}:not(.ver) :is(#camFoto,#camTexto,#camAcc1,#camTrad){display:none}
   };
   const LADA = {es:"52",en:"1",fr:"33",de:"49",it:"39",pt:"55",nl:"31",sv:"46",tr:"90",ru:"7",ar:"966",hi:"91",ja:"81",ko:"82","zh-CN":"86"};
   const enlace = (function () { let u = MI_LINK; try { const o = JSON.parse(localStorage.getItem("qrxOrigen")); if (o && o.n && o.u && Date.now() - o.t < 86400000) u += "?n=" + encodeURIComponent(o.n) + "&u=" + encodeURIComponent(o.u); } catch (e) {} return u; })();
-    const enlace = (function () { let u = MI_LINK; try { const o = JSON.parse(localStorage.getItem("qrxOrigen")); if (o && o.n && o.u && Date.now() - o.t < 86400000) u += "?n=" + encodeURIComponent(o.n) + "&u=" + encodeURIComponent(o.u); } catch (e) {} return u; })();
+      const MI_LINK = "https://proyectosolaronline.github.io/My-traductor-a-maya/";
   const $ = id => document.getElementById(id);
   let t = [], qrListo = null, abierto = 0, toques = 0, ultimo = 0;
 
