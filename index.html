@@ -2,6 +2,81 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+  <script>
+function personalizarNegocio() {
+  /* ▼▼▼ AQUÍ HACES TODOS LOS CAMBIOS ▼▼▼ */
+  const CLIENTES = {
+    mary: {                                   // se abre con ?cliente=mary
+      nombre:    "Taller Doña Mary",          // ← NOMBRE del negocio
+      domicilio: "Calle 00 #000, Valladolid", // ← DOMICILIO
+      ubicacion: "20.6896,-88.2022",          // ← UBICACIÓN: latitud,longitud
+      facebook:  "https://facebook.com/",     // ← link de FACEBOOK
+      web:       "https://example.com/",      // ← LINK externo o página
+      verUbicacion: true,                     // ← false = APAGA la ubicación
+      verFacebook:  true,                     // ← false = APAGA Facebook
+      verWeb:       true                      // ← false = APAGA el link
+    }
+    // Otro cliente: pon una coma después de la } de arriba y copia el bloque
+  };
+  /* ▲▲▲ DE AQUÍ PARA ABAJO NO CAMBIES NADA ▲▲▲ */
+
+  let id = new URLSearchParams(location.search).get("cliente");
+  try {
+    if (id) localStorage.setItem("clienteTraductor", id);
+    else id = localStorage.getItem("clienteTraductor");
+  } catch (e) {}
+  const c = Object.prototype.hasOwnProperty.call(CLIENTES, id) ? CLIENTES[id] : null;
+
+  // agrega el cliente a los links del QR y de WhatsApp
+  window.enlaceCliente = function (url) {
+    if (!c) return url;
+    const u = new URL(url);
+    u.searchParams.set("cliente", id);
+    return u.href;
+  };
+  if (!c) return;
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.head.insertAdjacentHTML("beforeend", `<style>
+#cliBtn{position:fixed;top:calc(4px + env(safe-area-inset-top));left:6px;z-index:111;max-width:45%;padding:7px 12px;border:0;border-radius:999px;background:#FFBF00;color:#1A1200;font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:has(#txPop:not([hidden])) #cliBtn{display:none}
+body:has(#cliBtn) #txCaraMain{margin-top:calc(42px + env(safe-area-inset-top))}
+#cliOv{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.7)}
+#cliOv.ver{display:flex}
+#cliCaja{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:22px;background:#fff;color:#111;text-align:center}
+#cliCaja a,#cliCaja button{display:block;padding:14px;border:0;border-radius:14px;background:#0e4f6b;color:#fff;font-weight:800;font-size:16px;text-decoration:none}
+#cliCaja button{background:#e5e7eb;color:#111}
+</style>`);
+    const nuevo = (tag, texto, padre) => {
+      const e = document.createElement(tag);
+      e.textContent = texto;
+      padre.append(e);
+      return e;
+    };
+    const ov = nuevo("div", "", document.body);
+    ov.id = "cliOv";
+    const caja = nuevo("div", "", ov);
+    caja.id = "cliCaja";
+    nuevo("h3", c.nombre, caja);
+    if (c.domicilio) nuevo("p", c.domicilio, caja);
+    const link = (ver, texto, url) => {
+      if (!ver || !url) return;
+      const a = nuevo("a", texto, caja);
+      a.href = url; a.target = "_blank"; a.rel = "noopener";
+    };
+    link(c.verUbicacion && c.ubicacion, "📍 Cómo llegar",
+      "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.ubicacion));
+    link(c.verFacebook, "📘 Facebook", c.facebook);
+    link(c.verWeb, "🌐 Visitar página", c.web);
+    nuevo("button", "Cerrar", caja).onclick = () => ov.classList.remove("ver");
+    const boton = nuevo("button", "🏪 " + c.nombre, document.body);
+    boton.id = "cliBtn";
+    boton.type = "button";
+    boton.onclick = () => ov.classList.add("ver");
+  });
+}
+personalizarNegocio();
+  </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0e4f6b">
 <meta name="mobile-web-app-capable" content="yes">
