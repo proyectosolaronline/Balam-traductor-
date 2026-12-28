@@ -8,6 +8,7 @@ function personalizarNegocio() {
     const CLIENTES = {
     mary: {                                   // clave: se abre con ?cliente=mary
       nombre:    "Traductor artesanias maya balam",   // ← NOMBRE del negocio
+          descripcion: "Artesanías hechas a mano",
       ubicacion: "20.622310,-88.409133",              // ← GPS: latitud,longitud
       link:      "https://proyectosolaronline.github.io/artesanias-maya-kaua-yucatan/?lang=en"   // ← LINK o WhatsApp
     }
@@ -39,7 +40,7 @@ function personalizarNegocio() {
     return u.href;
   };
   if (!c) return;
-
+  window.NEG = c; return;
   document.addEventListener("DOMContentLoaded", () => {
     if (!activo()) return;
     document.head.insertAdjacentHTML("beforeend", `<style>
@@ -3595,6 +3596,7 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
 <!-- ▼▼▼ INTERRUPTOR: NEGOCIO EXTERNO ▼▼▼  (true = encendido, false = normal) -->
 <script>window.ES_EXTERNO = true;</script>
 <!-- ▲▲▲ INTERRUPTOR: NEGOCIO EXTERNO ▲▲▲ -->
+<script src="encabezado-negocio.js"></script>
 </body>
 
 
