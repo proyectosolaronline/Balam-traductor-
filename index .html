@@ -3591,7 +3591,11 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
 })();
 </script>
 
-
+<button type="button" id="btnRefrescar" aria-label="Refrescar página" onclick="location.reload()">↻</button>
+<style>
+#btnRefrescar{position:fixed;top:env(safe-area-inset-top);left:0;z-index:112;width:28px;height:28px;border:0;border-radius:0 0 12px 0;background:rgba(0,0,0,.35);color:#fff;font-size:17px;line-height:1;opacity:.7}
+#cliBtn{left:34px!important}  /* aparta el botón del cliente */
+</style>
 </body>
 
 
