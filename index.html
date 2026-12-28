@@ -2531,7 +2531,7 @@ ${F}:not(.ver) :is(#camFoto,#camTexto,#camAcc1,#camTrad){display:none}
   function pintarMain() {
     const v = txSrc.code === "es";
     caraMain.className = "cara " + (v ? "vendedor" : "turista");
-    llenar(caraMain, txSrc, v ? "VENDEDOR · Idioma de origen" : "TURISTA · Idioma de origen");
+        llenar(caraMain, txSrc, v ? "NEGOCIO · Idioma de origen" : "TURISTA · Idioma de origen");
   }
   const mostrar = window.txShow;
   window.txShow = function () { mostrar.apply(this, arguments); pintarMain(); };
@@ -2541,7 +2541,7 @@ ${F}:not(.ver) :is(#camFoto,#camTexto,#camAcc1,#camTrad){display:none}
     const v = txDst.code === "es";   // quién va a escuchar esta pantalla
     $("txPop").classList.toggle("vendedor", v);
     $("txPop").classList.toggle("turista", !v);
-    llenar(caraPop, txDst, v ? "VENDEDOR · Escucha" : "");
+         llenar(caraPop, txDst, v ? "NEGOCIO · Escucha" : "");
     $("txPop").scrollTop = 0;
   };
   pintarMain();
