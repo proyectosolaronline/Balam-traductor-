@@ -1128,8 +1128,9 @@ async function txTranslate() {
             txSet(out); txPopAbrir();
     if (!$("txPop").hidden) txHablar();   // pronuncia de inmediato
   } catch (e) {
-    toast(txT(navigator.onLine === false || (e && e.message === "offline") ? "offline" : "err"));
-    txRestaurar();
+  //  toast(txT(navigator.onLine === false || (e && e.message === "offline") ? "offline" : "err"));
+       if (window.fallaTraduccion) fallaTraduccion(); else toast(txT(navigator.onLine === false || (e && e.message === "offline") ? "offline" : "err"));
+          txRestaurar();
   } finally { txBusy = false; $("txGo").disabled = false; }
 }
 const TXPTT = {   // [botón en reposo, mientras se presiona, barra ámbar, regresar]
@@ -3600,6 +3601,48 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
 <script>window.ES_EXTERNO = true;</script>
 <!-- ▲▲▲ INTERRUPTOR: NEGOCIO EXTERNO ▲▲▲ -->
 <script src="encabezado-negocio.js"></script>
+<script>
+/* Si falla la traducción: aviso con botón de frases guardadas */
+(function () {
+  const T = {
+    es:"No se pudo traducir en este momento. Intenta en unos minutos o usa las frases guardadas.|Frases guardadas",
+    en:"Could not translate right now. Try again in a few minutes or use the saved phrases.|Saved phrases",
+    fr:"Traduction impossible pour le moment. Réessayez dans quelques minutes ou utilisez les phrases enregistrées.|Phrases enregistrées",
+    de:"Übersetzung gerade nicht möglich. Versuchen Sie es in ein paar Minuten erneut oder nutzen Sie die gespeicherten Sätze.|Gespeicherte Sätze",
+    it:"Impossibile tradurre in questo momento. Riprova tra qualche minuto o usa le frasi salvate.|Frasi salvate",
+    pt:"Não foi possível traduzir agora. Tente em alguns minutos ou use as frases salvas.|Frases salvas",
+    nl:"Vertalen lukt nu niet. Probeer het over een paar minuten of gebruik de opgeslagen zinnen.|Opgeslagen zinnen",
+    sv:"Det går inte att översätta just nu. Försök om några minuter eller använd sparade fraser.|Sparade fraser",
+    tr:"Şu anda çevrilemedi. Birkaç dakika sonra deneyin veya kayıtlı cümleleri kullanın.|Kayıtlı cümleler",
+    ru:"Сейчас перевести не удалось. Повторите через несколько минут или используйте сохранённые фразы.|Сохранённые фразы",
+    ar:"تعذرت الترجمة الآن. حاول بعد بضع دقائق أو استخدم العبارات المحفوظة.|العبارات المحفوظة",
+    hi:"अभी अनुवाद नहीं हो सका। कुछ मिनट बाद कोशिश करें या सहेजे गए वाक्य इस्तेमाल करें।|सहेजे गए वाक्य",
+    ja:"今は翻訳できません。数分後にもう一度試すか、保存したフレーズを使ってください。|保存したフレーズ",
+    ko:"지금은 번역할 수 없습니다. 몇 분 후 다시 시도하거나 저장된 문장을 사용하세요.|저장된 문장",
+    "zh-CN":"暂时无法翻译。请几分钟后再试，或使用已保存的短语。|已保存的短语"
+  };
+  const caja = document.createElement("div");
+  caja.style.cssText = "position:fixed;left:12px;right:12px;top:35%;z-index:113;display:none;padding:16px;border-radius:18px;background:#0b2b3a;color:#fff;text-align:center;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.6)";
+  caja.innerHTML = '<p dir="auto"></p><button type="button" style="width:100%;min-height:52px;margin-top:12px;border:0;border-radius:14px;background:#FFBF00;color:#1A1200;font-size:16px;font-weight:800"></button><button type="button" style="margin-top:8px;border:0;background:none;color:#fff;font-size:20px;min-width:48px;min-height:40px">✕</button>';
+  document.body.append(caja);
+  const [ver, cerrar] = caja.querySelectorAll("button");
+  const ocultar = () => caja.style.display = "none";
+  window.fallaTraduccion = function () {
+    const [msj, btn] = (T[txUI()] || T.en).split("|");
+    caja.querySelector("p").textContent = "⚠️ " + msj;
+    ver.textContent = "📚 " + btn;
+    caja.style.display = "block";
+  };
+  ver.onclick = () => {
+    ocultar();
+    document.getElementById("avisoRed").click();   // abre la lista de frases que ya tienes
+    document.querySelector("#sinRed h3").textContent = "📚 " + (T[txUI()] || T.en).split("|")[1];
+  };
+  cerrar.onclick = ocultar;
+  // se quita solo cuando ya salió una traducción
+  new MutationObserver(ocultar).observe(document.getElementById("txPop"), { attributes: true, attributeFilter: ["hidden"] });
+})();
+</script>
 </body>
 
 
