@@ -3643,6 +3643,13 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   new MutationObserver(ocultar).observe(document.getElementById("txPop"), { attributes: true, attributeFilter: ["hidden"] });
 })();
 </script>
+  <a id="btnMicro" href="index-microfono.html" aria-label="Micrófono automático">🎤</a>
+<style>
+#btnMicro{position:fixed;top:env(safe-area-inset-top);right:0;z-index:112;width:28px;height:28px;display:grid;place-items:center;border-radius:0 0 0 12px;background:rgba(0,0,0,.35);font-size:16px;text-decoration:none;opacity:.8}
+#txModal #txCaraMain{padding-right:30px!important}
+body:has(#txPop:not([hidden])) #btnMicro{display:none}
+</style>
+<script>document.getElementById("btnMicro").href += location.search;</script>
 </body>
 
 
