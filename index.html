@@ -2915,16 +2915,22 @@ Object.assign(LOCALE, { pl: "pl-PL", he: "he-IL", cs: "cs-CZ", el: "el-GR" });
     setTimeout(() => { $("qrx-open").click(); window.uiCode = antes; }, 0);
   };
 
-  function textos() {
+    function textos() {
     const c = idioma(), t = T[c] || T.en;
+    const neg = window.ES_EXTERNO !== false && window.NEG;
+    qr.querySelector("span").textContent = t[0];
+    if (neg && neg.link) {          // con cliente: invita a ver su negocio
+      dir.querySelector("span").textContent = t[2] + " " + neg.nombre;
+      dir.href = neg.link;
+      return;
+    }
     let nombre = "";
     try { if (!$("qrx-dir3").hidden) nombre = JSON.parse(localStorage.getItem("qrxOrigen")).n; } catch (e) {}
-    qr.querySelector("span").textContent = t[0];
     dir.querySelector("span").textContent = nombre ? t[2] + " " + nombre : t[1];
     const u = new URL($("qrx-dir").href);
     u.searchParams.set("lang", c);
     dir.href = u.href;
-  }
+    }
 
   let hasta = 0;
   function colocar() {
