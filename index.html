@@ -21,11 +21,8 @@ function personalizarNegocio() {
   };
   /* ▲▲▲ DE AQUÍ PARA ABAJO NO CAMBIES NADA ▲▲▲ */
 
-  let id = new URLSearchParams(location.search).get("cliente");
-  try {
-    if (id) localStorage.setItem("clienteTraductor", id);
-    else id = localStorage.getItem("clienteTraductor");
-  } catch (e) {}
+    const id = new URLSearchParams(location.search).get("cliente");
+  try { localStorage.removeItem("clienteTraductor"); } catch (e) {}
   const c = Object.prototype.hasOwnProperty.call(CLIENTES, id) ? CLIENTES[id] : null;
  // const c = Object.prototype.hasOwnProperty.call(CLIENTES, id) ? CLIENTES[id] : null;
 
