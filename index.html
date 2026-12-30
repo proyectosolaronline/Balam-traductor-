@@ -37,7 +37,8 @@ function personalizarNegocio() {
     return u.href;
   };
   if (!c) return;
-  window.NEG = c; return;
+ // window.NEG = c; return;
+window.NEG = c;
   document.addEventListener("DOMContentLoaded", () => {
     if (!activo()) return;
     document.head.insertAdjacentHTML("beforeend", `<style>
