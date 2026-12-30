@@ -59,8 +59,8 @@
     fila.querySelectorAll('a').forEach(function (a) { parte(a, a.textContent); });
 
     function traducir() {
- //     var l = txSrc && (txSrc.code === 'es' ? txDst : txSrc);
-      var l = txSrc;
+     var l = txSrc && (txSrc.code === 'es' ? txDst : txSrc);
+//      var l = txSrc;
       var idioma = l && l.code !== 'yua' ? l.code : 'es';
       if (idioma === actual) return;
       actual = idioma;
