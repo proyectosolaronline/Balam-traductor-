@@ -37,7 +37,8 @@ function personalizarNegocio() {
     return u.href;
   };
   if (!c) return;
-  window.NEG = c; return;
+    window.NEG = c;
+//  window.NEG = c; return;
   document.addEventListener("DOMContentLoaded", () => {
     if (!activo()) return;
     document.head.insertAdjacentHTML("beforeend", `<style>
@@ -3156,15 +3157,18 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
     $("qrNum").hidden = $("qrAviso").hidden = true;
     $("qrTel").value = "";
     $("qrLada").value = "+" + (LADA[txDst && txDst.code] || "1");
-    $("qrEnviar").textContent = "💬 Enviar por WhatsApp";
+     $("qrEnviar").textContent = "💬 " + waTxt(0); $("qrTel").placeholder = waTxt(3);
+    //$("qrEnviar").textContent = "💬 Enviar por WhatsApp";
   }
   function avisar(t) { $("qrAviso").textContent = t; $("qrAviso").hidden = false; }
 
   $("qrEnviar").onclick = () => {
     if ($("qrNum").hidden) {                 // primer toque: pregunta el número
       $("qrNum").hidden = false;
-      avisar("Sin número se abren tus contactos.");
-      $("qrEnviar").textContent = "Enviar ➤";
+       avisar(waTxt(1));
+      // avisar("Sin número se abren tus contactos.");
+        $("qrEnviar").textContent = waTxt(2);
+   //   $("qrEnviar").textContent = "Enviar ➤";
       return;
     }
     let tel = $("qrTel").value.replace(/\D/g, "");
@@ -3172,11 +3176,13 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
     if ($("qrTel").value.trim().startsWith("+")) { /* ya trae la clave del país */ }
     else if (tel) {
       if (lada !== "39") tel = tel.replace(/^0+/, "");
-      if (tel.length < 7 || !lada) { avisar("Escribe el número completo o déjalo vacío."); return; }
+       if (tel.length < 7 || !lada) { avisar(waTxt(4)); return; }
+      //   if (tel.length < 7 || !lada) { avisar("Escribe el número completo o déjalo vacío."); return; }
       tel = lada + tel;
     }
     const a = document.createElement("a");
-    a.href = "https://wa.me/" + tel + "?text=" + encodeURIComponent("Traductor Maya · Maya Translator\n" + enlace());
+    a.href = "https://wa.me/" + tel + "?text=" + encodeURIComponent(waTxt(5) + "\n" + enlace());
+    //   a.href = "https://wa.me/" + tel + "?text=" + encodeURIComponent("Traductor Maya · Maya Translator\n" + enlace());
     a.target = "_blank"; a.rel = "noopener"; a.click();
   };
 
@@ -3719,6 +3725,7 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   window.addEventListener("offline", apagar);
 })();
 </script>
+  <script src="wa-idioma.js"></script>
 </body>
 
 
