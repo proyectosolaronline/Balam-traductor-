@@ -37,8 +37,8 @@ function personalizarNegocio() {
     return u.href;
   };
   if (!c) return;
-    window.NEG = c;
-//  window.NEG = c; return;
+    
+ window.NEG = c; return;
   document.addEventListener("DOMContentLoaded", () => {
     if (!activo()) return;
     document.head.insertAdjacentHTML("beforeend", `<style>
@@ -3726,6 +3726,7 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
 })();
 </script>
   <script src="wa-idioma.js"></script>
+<script src="idea-qr.js"></script>
 </body>
 
 
