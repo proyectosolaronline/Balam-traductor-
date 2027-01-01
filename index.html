@@ -785,12 +785,17 @@ function initVoices() {
     setTimeout(() => { voicesLoaded = true; resolve(speechSynthesis.getVoices()); }, 1500);
   });
 }
+const TX_ESPERA_SIN_VOZ_MS = 11000; // 11000 = 11 segundos
 async function speak(text, locale, fin) {
+  window.txSinVoz = true;
+//  async function speak(text, locale, fin) {
   if (!text || !window.speechSynthesis) return;
   const voices = await initVoices();
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = locale; u.rate = 0.9;
+  u.onstart = () => { window.txSinVoz = false; };
+  //  u.lang = locale; u.rate = 0.9;
   const pre = locale.split("-")[0];
   const v = voices.find(x => x.lang.replace("_", "-") === locale)
          || voices.find(x => x.lang.replace("_", "-").startsWith(pre));
@@ -2514,7 +2519,8 @@ ${F}:not(.ver) :is(#camFoto,#camTexto,#camAcc1,#camTrad){display:none}
     const fin = () => {
       if (listo || mio !== turno) return;
       listo = true; clearTimeout(reloj);
-      if (aEspanol) reloj = setTimeout(() => { if (mio === turno && !$("txPop").hidden) txBack(); }, 700);
+         if (aEspanol) reloj = setTimeout(() => { if (mio === turno && !$("txPop").hidden) txBack(); }, window.txSinVoz ? TX_ESPERA_SIN_VOZ_MS : 700);
+   //   if (aEspanol) reloj = setTimeout(() => { if (mio === turno && !$("txPop").hidden) txBack(); }, 700);
     };
     speak(txResult, LOCALE[txDst.code] || "es-MX", fin);
     reloj = setTimeout(fin, 3500 + txResult.length * 110);   // por si el teléfono no avisa que terminó
@@ -3052,9 +3058,12 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   c.id = "cuenta"; c.innerHTML = "<b></b>";
   pop.append(c);
   let s = 0;
+   const total = () => window.txSinVoz ? Math.ceil(TX_ESPERA_SIN_VOZ_MS / 1000) : SEGUNDOS;
   const pinta = () => {
-    c.firstChild.textContent = SEGUNDOS - s;
-    c.style.background = "conic-gradient(#FFBF00 " + (SEGUNDOS - s) * 360 / SEGUNDOS + "deg, rgba(255,255,255,.25) 0)";
+    c.firstChild.textContent = total() - s;
+    c.style.background = "conic-gradient(#FFBF00 " + (total() - s) * 360 / total() + "deg, rgba(255,255,255,.25) 0)";
+    //   c.firstChild.textContent = SEGUNDOS - s;
+   // c.style.background = "conic-gradient(#FFBF00 " + (SEGUNDOS - s) * 360 / SEGUNDOS + "deg, rgba(255,255,255,.25) 0)";
   };
   const reinicia = () => { s = 0; pinta(); };
   pop.addEventListener("pointerdown", reinicia, true);
@@ -3064,7 +3073,8 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
     c.style.display = turista ? "flex" : "none";
     const hablando = window.speechSynthesis && speechSynthesis.speaking;
         if (!turista || txRecOn || txBusy || hablando || document.getElementById("paisBox")?.classList.contains("open")) return reinicia();
-    if (s >= SEGUNDOS) { reinicia(); txBack(); return; }
+  //  if (s >= SEGUNDOS) { reinicia(); txBack(); return; }
+     if (s >= total()) { reinicia(); txBack(); return; }
     s++; pinta();
   }, 1000);
   reinicia();
