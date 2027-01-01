@@ -3741,10 +3741,16 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
 <script>
 (() => {
   let n = 0, t;
-  document.addEventListener("click", e => {
-      if (!e.target.closest(".qr-box, .qrx-box, #cmpQR")) return;
-  //  if (!e.target.closest(".qr-box, .qrx-box")) return;
-    clearTimeout(t); t = setTimeout(() => n = 0, 700);
+  document.addEventListener("pointerup", e => {
+    let qr = e.target.closest(".qr-box, .qrx-box, #cmpQR");
+    if (!qr) {
+      const i = e.target.closest("svg, img, canvas");
+      const r = i && i.getBoundingClientRect();
+      if (r && r.width >= 120 && Math.abs(r.width - r.height) < 12) qr = i;
+    }
+    if (!qr) return;
+    qr.style.touchAction = "manipulation";
+    clearTimeout(t); t = setTimeout(() => n = 0, 900);
     if (++n < 3) return;
     n = 0;
     const l = typeof touristLang !== "undefined" && touristLang ? touristLang.code : "";
