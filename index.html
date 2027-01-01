@@ -3742,7 +3742,8 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
 (() => {
   let n = 0, t;
   document.addEventListener("click", e => {
-    if (!e.target.closest(".qr-box, .qrx-box")) return;
+      if (!e.target.closest(".qr-box, .qrx-box, #cmpQR")) return;
+  //  if (!e.target.closest(".qr-box, .qrx-box")) return;
     clearTimeout(t); t = setTimeout(() => n = 0, 700);
     if (++n < 3) return;
     n = 0;
