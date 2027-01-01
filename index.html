@@ -3740,19 +3740,18 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
 <script src="tutorial.js?v=2"></script>
 <script>
 (() => {
-  const f = document.getElementById("bannerFlag");
-  if (!f) return;
-  f.style.cssText += "padding:6px 10px;touch-action:manipulation;user-select:none";
   let n = 0, t;
-  f.addEventListener("click", () => {
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".qr-box, .qrx-box")) return;
     clearTimeout(t); t = setTimeout(() => n = 0, 700);
     if (++n < 3) return;
     n = 0;
     const l = typeof touristLang !== "undefined" && touristLang ? touristLang.code : "";
     location.href = "ayuda-crisis.html?l=" + l;
-  });
+  }, true);
 })();
 </script>
+
 </body>
 
 
