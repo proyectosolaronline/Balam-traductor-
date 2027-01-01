@@ -3738,6 +3738,21 @@ body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
   <script src="wa-idioma.js"></script>
 <script src="idea-qr.js"></script>
 <script src="tutorial.js?v=2"></script>
+<script>
+(() => {
+  const f = document.getElementById("bannerFlag");
+  if (!f) return;
+  f.style.cssText += "padding:6px 10px;touch-action:manipulation;user-select:none";
+  let n = 0, t;
+  f.addEventListener("click", () => {
+    clearTimeout(t); t = setTimeout(() => n = 0, 700);
+    if (++n < 3) return;
+    n = 0;
+    const l = typeof touristLang !== "undefined" && touristLang ? touristLang.code : "";
+    location.href = "ayuda-crisis.html?l=" + l;
+  });
+})();
+</script>
 </body>
 
 
