@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Traductor</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#061318;color:#fff;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:10px;max-width:520px;margin:0 auto}
+button{border:0;border-radius:14px;font:800 16px system-ui,sans-serif;background:#fff;color:#111}
+[hidden]{display:none!important}
+#h{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:8px;border-radius:14px;background:#ffffff1f;font-size:12.5px;text-align:center}
+#g i{font-style:normal;font-size:clamp(28px,6dvh,50px);line-height:1.1}
+#g small{font-size:12px;color:#555}
+#g button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+#g button.pum{background:#FFE066;outline:3px solid #FF7A00;animation:pum .5s ease-in-out 3}
+@keyframes pum{40%{transform:scale(1.08)}}
+#mas{flex:none;min-height:52px;background:#22b5a6}
+.vuela{position:fixed;z-index:9;white-space:nowrap;pointer-events:none;padding:2px 10px;border-radius:10px;background:#FFBF00;color:#1A1200;font-size:13px;font-weight:800}
+#g{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:minmax(58px,1fr)}
+#c{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#q{text-align:center;font-size:20px;font-weight:800;padding:10px;border-radius:14px}
+#t{flex:1;min-height:0;overflow:auto;background:#fff;color:#111;border-radius:18px;padding:16px;font-size:28px;font-weight:800;text-align:center}
+#o{text-align:center;opacity:.8;max-height:3em;overflow:auto}
+#mic{min-height:110px;font-size:20px;background:#FFBF00}
+#mic.on{background:#d62839;color:#fff}
+#c>div.f{display:flex;gap:8px}.f>button{flex:1;min-height:50px}
+</style></head><body>
+<div id="h"></div>
+<div id="g"></div>
+<button type="button" id="mas"></button>
+<div id="c" hidden>
+  <div id="q"></div><div id="o" dir="auto"></div><div id="t" dir="auto" aria-live="polite"></div>
+  <button id="mic" type="button"></button>
+  <div class="f"><button type="button" id="cambia">⇄ Cambiar turno</button><button type="button" id="pais">🌎 País</button></div>
+</div>
+<script>
+// [código de traducción, voz, bandera, idioma, "Hable", "Toque para hablar"]
+const L=[
+["en","en-US","🇺🇸","English","Speak","Tap to speak"],["fr","fr-FR","🇫🇷","Français","Parlez","Touchez pour parler"],
+["de","de-DE","🇩🇪","Deutsch","Sprechen Sie","Zum Sprechen tippen"],["it","it-IT","🇮🇹","Italiano","Parli","Tocca per parlare"],
+["pt","pt-BR","🇧🇷","Português","Fale","Toque para falar"],["nl","nl-NL","🇳🇱","Nederlands","Spreek","Tik om te spreken"],
+["sv","sv-SE","🇸🇪","Svenska","Prata","Tryck för att prata"],["pl","pl-PL","🇵🇱","Polski","Mów","Dotknij, aby mówić"],
+["cs","cs-CZ","🇨🇿","Čeština","Mluvte","Klepněte a mluvte"],["el","el-GR","🇬🇷","Ελληνικά","Μιλήστε","Πατήστε για ομιλία"],
+["tr","tr-TR","🇹🇷","Türkçe","Konuşun","Konuşmak için dokunun"],["ru","ru-RU","🇷🇺","Русский","Говорите","Нажмите, чтобы говорить"],
+["ja","ja-JP","🇯🇵","日本語","話してください","押して話す"],["ko","ko-KR","🇰🇷","한국어","말하세요","눌러서 말하기"],
+["zh-CN","zh-CN","🇨🇳","中文","请说话","点击说话"],["hi","hi-IN","🇮🇳","हिन्दी","बोलिए","बोलने के लिए दबाएँ"],
+["ar","ar-SA","🇸🇦","العربية","تحدّث","اضغط للتحدث"],["he","he-IL","🇮🇱","עברית","דברו","הקישו כדי לדבר"]];
+const ES=["es","es-MX","🇲🇽","Español","Hable","Toque para hablar"];
+const SILENCIO_MS=20000;
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let turista=L[0],habla=L[0],rec=null,vez=0,fin=0,reloj;
+
+const D={"en": ["Where are you from?", "USA · England", "Switch turn", "Country", "Other countries"], "fr": ["D’où venez-vous ?", "France", "Changer de tour", "Pays", "Autres pays"], "de": ["Woher kommst du?", "Deutschland", "Wechseln", "Land", "Andere Länder"], "it": ["Di dove sei?", "Italia", "Cambia turno", "Paese", "Altri paesi"], "pt": ["De onde você é?", "Brasil", "Trocar a vez", "País", "Outros países"], "nl": ["Waar kom je vandaan?", "Nederland", "Beurt wisselen", "Land", "Andere landen"], "sv": ["Var kommer du ifrån?", "Sverige", "Byt tur", "Land", "Andra länder"], "pl": ["Skąd jesteś?", "Polska", "Zmień kolej", "Kraj", "Inne kraje"], "cs": ["Odkud jste?", "Česko", "Vyměnit", "Země", "Jiné země"], "el": ["Από πού είστε;", "Ελλάδα", "Αλλαγή σειράς", "Χώρα", "Άλλες χώρες"], "tr": ["Nerelisiniz?", "Türkiye", "Sırayı değiştir", "Ülke", "Diğer ülkeler"], "ru": ["Откуда вы?", "Россия", "Сменить очередь", "Страна", "Другие страны"], "ja": ["どこから来ましたか？", "日本", "交代", "国", "その他の国"], "ko": ["어디에서 오셨어요?", "대한민국", "차례 바꾸기", "나라", "다른 나라"], "zh-CN": ["你来自哪里？", "中国", "换人说", "国家", "其他国家"], "hi": ["आप कहाँ से हैं?", "भारत", "बारी बदलें", "देश", "अन्य देश"], "ar": ["من أين أنت؟", "السعودية", "تبديل الدور", "البلد", "دول أخرى"], "he": ["מאיפה אתם?", "ישראל", "החלפת תור", "מדינה", "מדינות אחרות"]};
+L[0][2]="🇺🇸🇬🇧";
+const PRIN=["en","fr","de","ja","ko","hi","zh-CN","ru"];
+let otros=false,vuelta=0;
+const nodo=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;e.dir="auto";return e};
+function paises(){
+  const v=++vuelta,lista=L.filter(l=>PRIN.includes(l[0])!==otros);
+  document.querySelectorAll(".vuela").forEach(e=>e.remove());
+  $("h").replaceChildren(...lista.map(l=>nodo("span",D[l[0]][0])));
+  $("g").replaceChildren(...lista.map(l=>{
+    const b=document.createElement("button");b.type="button";
+    b.append(nodo("i",l[2]),nodo("b",l[3]),nodo("small",D[l[0]][1]));
+    b.onclick=()=>elegir(l);return b}));
+  $("mas").textContent=otros?"⭐ Main countries · Principales":"🌍 Other countries · Otros países";
+  desfilar(v);
+}
+// cada pregunta sube, parpadea y se ilumina su bandera
+async function desfilar(v){
+  const fin=a=>a.finished.catch(()=>{});
+  await new Promise(r=>setTimeout(r,400));
+  for(let i=0;v===vuelta;i++){
+    const n=i%$("h").children.length,f=$("h").children[n],card=$("g").children[n];
+    const r=f.getBoundingClientRect(),c=nodo("span",f.textContent);
+    c.className="vuela";document.body.append(c);
+    const w=c.offsetWidth,h=c.offsetHeight,x=r.left+r.width/2-w/2,y=r.top+r.height/2-h/2;
+    c.style.left=x+"px";c.style.top=y+"px";f.style.visibility="hidden";
+    const k=Math.min(2.3,(innerWidth-20)/w);
+    const arriba="translate("+(innerWidth/2-x-w/2)+"px,"+($("g").getBoundingClientRect().top-h*k/2-y-h/2)+"px) scale("+k+")";
+    card.classList.add("pum");
+    await fin(c.animate([{transform:"none"},{transform:arriba}],{duration:350,fill:"forwards"}));
+    await fin(c.animate([{opacity:1},{opacity:.15},{opacity:1}],{duration:300,iterations:3}));
+    await fin(c.animate([{transform:arriba},{transform:"none"}],{duration:350,fill:"forwards"}));
+    c.remove();f.style.visibility="";card.classList.remove("pum");
+  }
+}
+$("mas").onclick=()=>{otros=!otros;paises()};
+paises();
+
+function elegir(l){
+  turista=habla=l;
+  vuelta++;document.querySelectorAll(".vuela").forEach(e=>e.remove());
+  $("g").hidden=$("h").hidden=$("mas").hidden=true;$("c").hidden=false;
+  $("t").textContent=$("o").textContent="";
+  escuchar();
+}
+function pintar(on){
+  $("q").textContent=habla[2]+" "+habla[3];
+  $("q").style.background=habla===ES?"#047857":"#6d28d9";
+  $("mic").classList.toggle("on",on);
+  $("mic").textContent="🎤 "+habla[on?4:5];
+  const d=habla===ES?["","","Cambiar turno","País"]:D[habla[0]];
+  $("cambia").textContent="⇄ "+d[2];$("pais").textContent="🌎 "+d[3];
+  $("c").dir=["ar","he"].includes(habla[0])?"rtl":"ltr";
+}
+function parar(){
+  vez++;clearTimeout(reloj);
+  if(rec){try{rec.abort()}catch(e){}rec=null}
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  pintar(false);
+}
+function escuchar(){
+  parar();
+  if(!SR){$("t").textContent="Open in Chrome or Safari · Abra en Chrome o Safari";return}
+  fin=Date.now()+SILENCIO_MS;oir(vez);
+}
+function oir(mia){
+  const r=new SR();let dicho="";
+  r.lang=habla[1];
+  r.onresult=e=>{dicho=e.results[0][0].transcript.trim()};
+  r.onerror=e=>{if(mia===vez&&e.error!=="no-speech"){parar();$("t").textContent="🎤 ✕ "+e.error}};
+  r.onend=()=>{
+    if(mia!==vez)return;
+    if(dicho)traducir(dicho,mia);
+    else if(Date.now()<fin)oir(mia);
+    else parar();
+  };
+  rec=r;pintar(true);
+  try{r.start()}catch(e){parar()}
+}
+async function traducir(x,mia){
+  rec=null;pintar(false);
+  const a=habla===ES?turista:ES;
+  $("o").textContent=x;$("t").textContent="…";
+  try{
+    const res=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl="+habla[0]+"&tl="+a[0]+"&dt=t&q="+encodeURIComponent(x));
+    if(!res.ok)throw 0;
+    const y=(await res.json())[0].map(p=>p[0]||"").join("");
+    if(mia!==vez)return;
+    $("t").textContent=y;
+    let hecho=false;
+    const sigue=()=>{if(hecho||mia!==vez)return;hecho=true;habla=a;escuchar()};
+    if(!window.speechSynthesis){reloj=setTimeout(sigue,6000);return}
+    const u=new SpeechSynthesisUtterance(y);u.lang=a[1];u.rate=.9;
+    u.onend=()=>setTimeout(sigue,400);
+    u.onerror=()=>setTimeout(sigue,6000);
+    speechSynthesis.speak(u);
+    reloj=setTimeout(sigue,4000+y.length*120);
+  }catch(e){if(mia===vez){pintar(false);$("t").textContent="⚠️ Sin conexión · No connection"}}
+}
+$("mic").onclick=()=>rec?parar():escuchar();
+$("cambia").onclick=()=>{habla=habla===ES?turista:ES;escuchar()};
+$("pais").onclick=()=>{parar();$("c").hidden=true;$("g").hidden=$("h").hidden=$("mas").hidden=false;paises()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!$("c").hidden)parar()});
+</script></body></html>
