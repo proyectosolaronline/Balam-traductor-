@@ -295,6 +295,13 @@ revisar();
   const [texto, oir, volver] = caja.children;
   [oir, volver].forEach(b => b.style.cssText = "flex:none;min-height:56px;border:0;border-radius:14px;font:800 18px system-ui,sans-serif;background:#FFBF00;color:#1A1200");
   document.body.append(boton, caja);
+  boton.setAttribute("aria-label", "Detención");
+  boton.innerHTML = '<svg width="44" height="40" viewBox="0 0 44 40" style="display:block"><path d="M22 5L40 35H4Z" fill="#d62839" stroke="#d62839" stroke-width="7" stroke-linejoin="round"/><path d="M22 14v10M22 31v.1" stroke="#1A1200" stroke-width="5" stroke-linecap="round"/></svg>';
+  Object.assign(boton.style, {background:"none", border:"0", padding:"0", boxShadow:"none"});
+  boton.style.top = "calc(38px + env(safe-area-inset-top))";
+  const ambar = {fill:"#FFBF00", stroke:"#FFBF00"}, rojo = {fill:"#d62839", stroke:"#d62839"};
+  boton.querySelector("path").animate([ambar, {...ambar, offset:.5}, {...rojo, offset:.5}, rojo], {duration:2000, iterations:Infinity});
+  boton.querySelector("svg").animate([{transform:"rotateY(0deg)"}, {transform:"rotateY(360deg)", offset:.4}, {transform:"rotateY(360deg)"}], {duration:1000, iterations:Infinity});
   boton.onclick = () => {
     const i = typeof idioma === "number" ? idioma : +document.getElementById("lg").value;
     texto.textContent = D[i][2][5];
