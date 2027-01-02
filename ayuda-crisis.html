@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ayuda en crisis</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef2f0;--card:#fff;--ink:#0d2230;--pri:#0e4f6b;--warn:#a3123f;--line:#c9d6d4}
+@media (prefers-color-scheme:dark){:root{--bg:#061318;--card:#0e2128;--ink:#e9f3f2;--pri:#2bbfb0;--warn:#ff86ad;--line:#1d3b44}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+/* teléfono primero: cada paso ocupa exactamente una pantalla */
+#app{display:flex;flex-direction:column;gap:8px;max-width:520px;margin:0 auto;height:100vh;height:100dvh;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+h1{flex:none;font-size:18px;line-height:1.2;text-align:center}
+main{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:.4em;font-size:18px}
+nav{flex:none;display:flex;gap:8px}
+button,select,a.b{font:inherit;line-height:1.15;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer}
+button,a.b{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:.2em .4em}
+main>button,main>select,.g>button{flex:1 0 auto;min-height:2.3em;font-weight:700}
+main>select{width:100%;padding:0 .5em;border:2px solid var(--pri)}
+nav>*{flex:1;min-height:52px;font-size:16px!important;font-weight:800!important}
+.g{flex:2 0 auto;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.4em}
+.rojo{background:#d62839!important;border-color:#d62839!important;color:#fff!important}
+.oro{background:#FFBF00!important;border-color:#FFBF00!important;color:#1A1200!important}
+.w{border-color:var(--warn);color:var(--warn)}
+.gran{flex:2 0 auto;display:flex;align-items:center;justify-content:center;border:2px solid var(--pri);background:var(--card);border-radius:16px;padding:.3em;font-size:1.5em;font-weight:800;line-height:1.2;text-align:center}
+.c{flex:none;text-align:center;font-size:.85em;line-height:1.25}
+ul{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly;padding-left:1.1em;line-height:1.22}
+.t{margin:auto 0;font-size:1.9em;font-weight:750;line-height:1.25}
+a{color:var(--pri)}
+#net{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border-radius:14px;border:2px solid #1f9d55;background:var(--card)}
+#net[hidden]{display:none}
+#net p{grid-column:1/-1;text-align:center;font-weight:800;font-size:15px}
+#net button,#net a{min-height:46px;font-size:15px;font-weight:800}
+#net a{background:#1f9d55;border-color:#1f9d55;color:#fff}
+</style>
+</head>
+<body>
+<div id="app"><h1 id="h"></h1><main id="m"></main><div id="net" role="alert" hidden></div><nav id="n"></nav></div>
+<script>
+const ES=["Queremos ayudarle", "Cálmese, por favor", "Siéntese y tome agua (no si está herido o enfermo)", "¿Dónde está su grupo o guía?", "¿Necesita un médico?", "⚠️ Advertencia de detención"];
+const D=[["it", "🇮🇹 Italia · Italiano", ["Vogliamo aiutarla.", "Si calmi, per favore.", "Si sieda e beva un po’ d’acqua.", "Dov’è il suo gruppo o la sua guida?", "Ha bisogno di un medico?", "Siamo qui per aiutarla. Se continua con questo atteggiamento aggressivo, dovremo arrestarla. Ci aiuti a evitarlo. Si controlli, per favore."]], ["en", "🇺🇸🇬🇧🇨🇦 English", ["We want to help you.", "Please calm down.", "Sit down and drink some water.", "Where is your group or guide?", "Do you need a doctor?", "We are here to help you. If you keep acting aggressively, we will have to arrest you. Please help us avoid that. Calm down."]], ["fr", "🇫🇷 France · Français", ["Nous voulons vous aider.", "Calmez-vous, s’il vous plaît.", "Asseyez-vous et buvez de l’eau.", "Où est votre groupe ou votre guide ?", "Avez-vous besoin d’un médecin ?", "Nous sommes là pour vous aider. Si vous restez agressif, nous devrons vous arrêter. Aidez-nous à l’éviter. Contrôlez-vous, s’il vous plaît."]], ["de", "🇩🇪 Deutschland · Deutsch", ["Wir möchten Ihnen helfen.", "Bitte beruhigen Sie sich.", "Setzen Sie sich und trinken Sie Wasser.", "Wo ist Ihre Gruppe oder Ihr Reiseleiter?", "Brauchen Sie einen Arzt?", "Wir sind hier, um Ihnen zu helfen. Wenn Sie weiter aggressiv sind, müssen wir Sie festnehmen. Helfen Sie uns, das zu vermeiden. Bitte beherrschen Sie sich."]], ["pt", "🇧🇷🇵🇹 Português", ["Queremos ajudar você.", "Acalme-se, por favor.", "Sente-se e beba um pouco de água.", "Onde está o seu grupo ou guia?", "Você precisa de um médico?", "Estamos aqui para ajudar você. Se continuar agressivo, teremos que detê-lo. Ajude-nos a evitar isso. Controle-se, por favor."]], ["nl", "🇳🇱 Nederland · Nederlands", ["Wij willen u helpen.", "Blijf rustig, alstublieft.", "Ga zitten en drink wat water.", "Waar is uw groep of gids?", "Hebt u een dokter nodig?", "Wij zijn hier om u te helpen. Als u agressief blijft, moeten we u aanhouden. Help ons dat te voorkomen. Beheers u, alstublieft."]], ["sv", "🇸🇪 Sverige · Svenska", ["Vi vill hjälpa dig.", "Lugna ner dig, är du snäll.", "Sätt dig och drick lite vatten.", "Var är din grupp eller guide?", "Behöver du en läkare?", "Vi är här för att hjälpa dig. Om du fortsätter vara aggressiv måste vi gripa dig. Hjälp oss att undvika det. Behärska dig, tack."]], ["pl", "🇵🇱 Polska · Polski", ["Chcemy panu/pani pomóc.", "Proszę się uspokoić.", "Proszę usiąść i napić się wody.", "Gdzie jest pana/pani grupa lub przewodnik?", "Czy potrzebuje pan/pani lekarza?", "Jesteśmy tu, aby pomóc. Jeśli agresja się nie skończy, będziemy musieli pana/panią zatrzymać. Proszę pomóc nam tego uniknąć i opanować się."]], ["cs", "🇨🇿 Česko · Čeština", ["Chceme vám pomoci.", "Uklidněte se, prosím.", "Posaďte se a napijte se vody.", "Kde je vaše skupina nebo průvodce?", "Potřebujete lékaře?", "Jsme tu, abychom vám pomohli. Pokud budete dál agresivní, budeme vás muset zadržet. Pomozte nám tomu předejít. Ovládejte se, prosím."]], ["el", "🇬🇷 Ελλάδα · Ελληνικά", ["Θέλουμε να σας βοηθήσουμε.", "Ηρεμήστε, παρακαλώ.", "Καθίστε και πιείτε λίγο νερό.", "Πού είναι η ομάδα ή ο ξεναγός σας;", "Χρειάζεστε γιατρό;", "Είμαστε εδώ για να σας βοηθήσουμε. Αν συνεχίσετε να είστε επιθετικός, θα πρέπει να σας συλλάβουμε. Βοηθήστε μας να το αποφύγουμε. Ελέγξτε τον εαυτό σας, παρακαλώ."]], ["tr", "🇹🇷 Türkiye · Türkçe", ["Size yardım etmek istiyoruz.", "Lütfen sakin olun.", "Oturun ve biraz su için.", "Grubunuz veya rehberiniz nerede?", "Doktora ihtiyacınız var mı?", "Size yardım etmek için buradayız. Saldırgan davranmaya devam ederseniz sizi gözaltına almak zorunda kalacağız. Bunu önlememize yardım edin. Lütfen kendinize hâkim olun."]], ["ru", "🇷🇺 Россия · Русский", ["Мы хотим вам помочь.", "Успокойтесь, пожалуйста.", "Сядьте и выпейте воды.", "Где ваша группа или гид?", "Вам нужен врач?", "Мы здесь, чтобы помочь вам. Если вы не прекратите вести себя агрессивно, нам придётся вас задержать. Помогите нам этого избежать. Пожалуйста, возьмите себя в руки."]], ["ja", "🇯🇵 日本 · 日本語", ["お手伝いしたいです。", "落ち着いてください。", "座って水を飲んでください。", "あなたのグループやガイドはどこですか？", "医者は必要ですか？", "私たちはあなたを助けるためにいます。攻撃的な態度が続くなら、身柄を拘束しなければなりません。そうならないよう協力してください。落ち着いてください。"]], ["ko", "🇰🇷 대한민국 · 한국어", ["도와드리고 싶습니다.", "진정해 주세요.", "앉아서 물을 드세요.", "일행이나 가이드는 어디에 있나요?", "의사가 필요하신가요?", "저희는 도와드리려고 왔습니다. 계속 공격적으로 행동하시면 체포해야 합니다. 그런 일이 없도록 협조해 주세요. 진정해 주세요."]], ["zh-CN", "🇨🇳 中国 · 中文", ["我们想帮助您。", "请冷静一下。", "请坐下喝点水。", "您的团队或导游在哪里？", "您需要医生吗？", "我们是来帮助您的。如果您继续这样有攻击性，我们将不得不拘留您。请配合我们避免这种情况。请控制自己。"]], ["hi", "🇮🇳 भारत · हिन्दी", ["हम आपकी मदद करना चाहते हैं।", "कृपया शांत हो जाइए।", "बैठिए और थोड़ा पानी पीजिए।", "आपका समूह या गाइड कहाँ है?", "क्या आपको डॉक्टर चाहिए?", "हम आपकी मदद के लिए यहाँ हैं। अगर आप आक्रामक बने रहे, तो हमें आपको हिरासत में लेना होगा। इससे बचने में हमारी मदद करें। कृपया खुद पर काबू रखें।"]], ["ar", "🇸🇦 العربية", ["نريد مساعدتك.", "اهدأ من فضلك.", "اجلس واشرب بعض الماء.", "أين مجموعتك أو مرشدك؟", "هل تحتاج إلى طبيب؟", "نحن هنا لمساعدتك. إذا واصلت التصرف بعدوانية فسنضطر إلى توقيفك. ساعدنا على تجنب ذلك. تمالك نفسك من فضلك."]], ["he", "🇮🇱 ישראל · עברית", ["אנחנו רוצים לעזור לך.", "תירגע בבקשה.", "שב ושתה קצת מים.", "איפה הקבוצה או המדריך שלך?", "אתה צריך רופא?", "אנחנו כאן כדי לעזור לך. אם תמשיך להתנהג באלימות, נצטרך לעצור אותך. עזור לנו למנוע את זה. בבקשה תשלוט בעצמך."]]];
+const X={"es":{"cabeza":"¿Se golpeó la cabeza, el cuello o la espalda?","sentir":"¿Puede sentir las manos y los pies?","sangra":"¿Está sangrando?","respira":"¿Le cuesta respirar?","pecho":"¿Tiene dolor en el pecho?","mareo":"¿Siente mareo?","enfermo":"¿Tiene diabetes, problemas del corazón u otra enfermedad?","alergia":"¿Tiene alguna alergia?","medicina":"¿Toma algún medicamento?","salvo":"¿Está a salvo ahora?","cerca":"¿La persona que le hizo daño sigue cerca?","policia":"¿Quiere que llamemos a la policía?","avisar":"¿Quiere que llamemos a un familiar o amigo?","donde":"¿Dónde le duele? Toque.","cab":"Cabeza","cue":"Cuello","pec":"Pecho","abd":"Abdomen","esp":"Espalda","bra":"Brazo o mano","pie":"Pierna o pie","nada":"Nada","si":"Sí","no":"No","calma":"Tranquilo, vamos a ayudarle."},"en":{"cabeza":"Did you hit your head, neck or back?","sentir":"Can you feel your hands and feet?","sangra":"Are you bleeding?","respira":"Is it hard to breathe?","pecho":"Do you have chest pain?","mareo":"Do you feel dizzy?","enfermo":"Do you have diabetes, heart problems or another illness?","alergia":"Do you have any allergies?","medicina":"Do you take any medicine?","salvo":"Are you safe now?","cerca":"Is the person who hurt you still nearby?","policia":"Do you want us to call the police?","avisar":"Do you want us to call a relative or friend?","donde":"Where does it hurt? Tap.","cab":"Head","cue":"Neck","pec":"Chest","abd":"Belly","esp":"Back","bra":"Arm or hand","pie":"Leg or foot","nada":"Nowhere","si":"Yes","no":"No","calma":"Stay calm, we are going to help you."},"fr":{"cabeza":"Vous êtes-vous cogné la tête, le cou ou le dos ?","sentir":"Sentez-vous vos mains et vos pieds ?","sangra":"Saignez-vous ?","respira":"Avez-vous du mal à respirer ?","pecho":"Avez-vous mal à la poitrine ?","mareo":"Avez-vous des vertiges ?","enfermo":"Avez-vous du diabète, un problème cardiaque ou une autre maladie ?","alergia":"Avez-vous des allergies ?","medicina":"Prenez-vous des médicaments ?","salvo":"Êtes-vous en sécurité maintenant ?","cerca":"La personne qui vous a fait du mal est-elle encore près d’ici ?","policia":"Voulez-vous que nous appelions la police ?","avisar":"Voulez-vous que nous appelions un proche ?","donde":"Où avez-vous mal ? Touchez.","cab":"Tête","cue":"Cou","pec":"Poitrine","abd":"Ventre","esp":"Dos","bra":"Bras ou main","pie":"Jambe ou pied","nada":"Nulle part","si":"Oui","no":"Non","calma":"Restez calme, nous allons vous aider."},"de":{"cabeza":"Haben Sie sich Kopf, Nacken oder Rücken gestoßen?","sentir":"Spüren Sie Ihre Hände und Füße?","sangra":"Bluten Sie?","respira":"Fällt Ihnen das Atmen schwer?","pecho":"Haben Sie Brustschmerzen?","mareo":"Ist Ihnen schwindelig?","enfermo":"Haben Sie Diabetes, Herzprobleme oder eine andere Krankheit?","alergia":"Haben Sie Allergien?","medicina":"Nehmen Sie Medikamente?","salvo":"Sind Sie jetzt in Sicherheit?","cerca":"Ist die Person, die Sie verletzt hat, noch in der Nähe?","policia":"Sollen wir die Polizei rufen?","avisar":"Sollen wir Angehörige oder Freunde anrufen?","donde":"Wo tut es weh? Bitte antippen.","cab":"Kopf","cue":"Nacken","pec":"Brust","abd":"Bauch","esp":"Rücken","bra":"Arm oder Hand","pie":"Bein oder Fuß","nada":"Nirgends","si":"Ja","no":"Nein","calma":"Bleiben Sie ruhig, wir helfen Ihnen."},"it":{"cabeza":"Ha battuto la testa, il collo o la schiena?","sentir":"Sente le mani e i piedi?","sangra":"Sta sanguinando?","respira":"Fa fatica a respirare?","pecho":"Ha dolore al petto?","mareo":"Ha le vertigini?","enfermo":"Ha il diabete, problemi di cuore o un’altra malattia?","alergia":"Ha qualche allergia?","medicina":"Prende qualche medicina?","salvo":"Ora è al sicuro?","cerca":"La persona che le ha fatto male è ancora vicina?","policia":"Vuole che chiamiamo la polizia?","avisar":"Vuole che chiamiamo un familiare o un amico?","donde":"Dove le fa male? Tocchi.","cab":"Testa","cue":"Collo","pec":"Petto","abd":"Pancia","esp":"Schiena","bra":"Braccio o mano","pie":"Gamba o piede","nada":"Da nessuna parte","si":"Sì","no":"No","calma":"Stia tranquillo, la aiutiamo."},"pt":{"cabeza":"Bateu a cabeça, o pescoço ou as costas?","sentir":"Consegue sentir as mãos e os pés?","sangra":"Está sangrando?","respira":"Está com dificuldade para respirar?","pecho":"Está com dor no peito?","mareo":"Está com tontura?","enfermo":"Tem diabetes, problema no coração ou outra doença?","alergia":"Tem alguma alergia?","medicina":"Toma algum remédio?","salvo":"Está em segurança agora?","cerca":"A pessoa que machucou você ainda está por perto?","policia":"Quer que chamemos a polícia?","avisar":"Quer que liguemos para um parente ou amigo?","donde":"Onde dói? Toque.","cab":"Cabeça","cue":"Pescoço","pec":"Peito","abd":"Barriga","esp":"Costas","bra":"Braço ou mão","pie":"Perna ou pé","nada":"Em nenhum lugar","si":"Sim","no":"Não","calma":"Fique calmo, vamos ajudar você."},"nl":{"cabeza":"Hebt u uw hoofd, nek of rug gestoten?","sentir":"Voelt u uw handen en voeten?","sangra":"Bloedt u?","respira":"Hebt u moeite met ademen?","pecho":"Hebt u pijn op de borst?","mareo":"Bent u duizelig?","enfermo":"Hebt u diabetes, hartproblemen of een andere ziekte?","alergia":"Bent u ergens allergisch voor?","medicina":"Gebruikt u medicijnen?","salvo":"Bent u nu veilig?","cerca":"Is degene die u pijn deed nog in de buurt?","policia":"Wilt u dat we de politie bellen?","avisar":"Wilt u dat we een familielid of vriend bellen?","donde":"Waar doet het pijn? Tik aan.","cab":"Hoofd","cue":"Nek","pec":"Borst","abd":"Buik","esp":"Rug","bra":"Arm of hand","pie":"Been of voet","nada":"Nergens","si":"Ja","no":"Nee","calma":"Blijf rustig, we gaan u helpen."},"sv":{"cabeza":"Har du slagit i huvudet, nacken eller ryggen?","sentir":"Känner du dina händer och fötter?","sangra":"Blöder du?","respira":"Har du svårt att andas?","pecho":"Har du ont i bröstet?","mareo":"Känner du dig yr?","enfermo":"Har du diabetes, hjärtproblem eller någon annan sjukdom?","alergia":"Har du någon allergi?","medicina":"Tar du någon medicin?","salvo":"Är du i säkerhet nu?","cerca":"Är personen som skadade dig kvar i närheten?","policia":"Vill du att vi ringer polisen?","avisar":"Vill du att vi ringer en anhörig eller vän?","donde":"Var gör det ont? Tryck.","cab":"Huvud","cue":"Nacke","pec":"Bröst","abd":"Mage","esp":"Rygg","bra":"Arm eller hand","pie":"Ben eller fot","nada":"Ingenstans","si":"Ja","no":"Nej","calma":"Var lugn, vi ska hjälpa dig."},"pl":{"cabeza":"Czy uderzył(a) się pan/pani w głowę, szyję lub plecy?","sentir":"Czy czuje pan/pani ręce i stopy?","sangra":"Czy pan/pani krwawi?","respira":"Czy trudno panu/pani oddychać?","pecho":"Czy boli pana/panią w klatce piersiowej?","mareo":"Czy kręci się panu/pani w głowie?","enfermo":"Czy ma pan/pani cukrzycę, chorobę serca lub inną chorobę?","alergia":"Czy ma pan/pani alergię?","medicina":"Czy przyjmuje pan/pani leki?","salvo":"Czy jest pan/pani teraz bezpieczny/a?","cerca":"Czy osoba, która pana/panią skrzywdziła, jest w pobliżu?","policia":"Czy mamy wezwać policję?","avisar":"Czy mamy zadzwonić do kogoś bliskiego?","donde":"Gdzie boli? Proszę dotknąć.","cab":"Głowa","cue":"Szyja","pec":"Klatka piersiowa","abd":"Brzuch","esp":"Plecy","bra":"Ręka lub dłoń","pie":"Noga lub stopa","nada":"Nigdzie","si":"Tak","no":"Nie","calma":"Spokojnie, pomożemy panu/pani."},"cs":{"cabeza":"Udeřili jste se do hlavy, krku nebo zad?","sentir":"Cítíte ruce a nohy?","sangra":"Krvácíte?","respira":"Dýchá se vám těžko?","pecho":"Bolí vás na hrudi?","mareo":"Točí se vám hlava?","enfermo":"Máte cukrovku, potíže se srdcem nebo jinou nemoc?","alergia":"Máte nějakou alergii?","medicina":"Berete nějaké léky?","salvo":"Jste teď v bezpečí?","cerca":"Je ten, kdo vám ublížil, stále poblíž?","policia":"Chcete, abychom zavolali policii?","avisar":"Chcete, abychom zavolali příbuzného nebo přítele?","donde":"Kde to bolí? Klepněte.","cab":"Hlava","cue":"Krk","pec":"Hrudník","abd":"Břicho","esp":"Záda","bra":"Paže nebo ruka","pie":"Noha nebo chodidlo","nada":"Nikde","si":"Ano","no":"Ne","calma":"Buďte v klidu, pomůžeme vám."},"el":{"cabeza":"Χτυπήσατε στο κεφάλι, στον αυχένα ή στην πλάτη;","sentir":"Αισθάνεστε τα χέρια και τα πόδια σας;","sangra":"Αιμορραγείτε;","respira":"Δυσκολεύεστε να αναπνεύσετε;","pecho":"Έχετε πόνο στο στήθος;","mareo":"Ζαλίζεστε;","enfermo":"Έχετε διαβήτη, καρδιακό πρόβλημα ή άλλη πάθηση;","alergia":"Έχετε κάποια αλλεργία;","medicina":"Παίρνετε κάποιο φάρμακο;","salvo":"Είστε ασφαλής τώρα;","cerca":"Αυτός που σας χτύπησε είναι ακόμα κοντά;","policia":"Θέλετε να καλέσουμε την αστυνομία;","avisar":"Θέλετε να καλέσουμε συγγενή ή φίλο;","donde":"Πού πονάτε; Πατήστε.","cab":"Κεφάλι","cue":"Αυχένας","pec":"Στήθος","abd":"Κοιλιά","esp":"Πλάτη","bra":"Μπράτσο ή χέρι","pie":"Πόδι","nada":"Πουθενά","si":"Ναι","no":"Όχι","calma":"Ηρεμήστε, θα σας βοηθήσουμε."},"tr":{"cabeza":"Başınızı, boynunuzu veya sırtınızı çarptınız mı?","sentir":"Ellerinizi ve ayaklarınızı hissediyor musunuz?","sangra":"Kanamanız var mı?","respira":"Nefes almakta zorlanıyor musunuz?","pecho":"Göğsünüzde ağrı var mı?","mareo":"Başınız dönüyor mu?","enfermo":"Şeker, kalp veya başka bir hastalığınız var mı?","alergia":"Alerjiniz var mı?","medicina":"İlaç kullanıyor musunuz?","salvo":"Şu an güvende misiniz?","cerca":"Size zarar veren kişi hâlâ yakında mı?","policia":"Polisi aramamızı ister misiniz?","avisar":"Bir yakınınızı aramamızı ister misiniz?","donde":"Neresi ağrıyor? Dokunun.","cab":"Baş","cue":"Boyun","pec":"Göğüs","abd":"Karın","esp":"Sırt","bra":"Kol veya el","pie":"Bacak veya ayak","nada":"Hiçbir yer","si":"Evet","no":"Hayır","calma":"Sakin olun, size yardım edeceğiz."},"ru":{"cabeza":"Вы ударились головой, шеей или спиной?","sentir":"Вы чувствуете руки и ноги?","sangra":"У вас идёт кровь?","respira":"Вам трудно дышать?","pecho":"У вас болит в груди?","mareo":"У вас кружится голова?","enfermo":"У вас есть диабет, болезнь сердца или другое заболевание?","alergia":"У вас есть аллергия?","medicina":"Вы принимаете лекарства?","salvo":"Вы сейчас в безопасности?","cerca":"Тот, кто причинил вам вред, ещё рядом?","policia":"Вызвать полицию?","avisar":"Позвонить родным или друзьям?","donde":"Где болит? Нажмите.","cab":"Голова","cue":"Шея","pec":"Грудь","abd":"Живот","esp":"Спина","bra":"Рука","pie":"Нога","nada":"Нигде","si":"Да","no":"Нет","calma":"Спокойно, мы вам поможем."},"ja":{"cabeza":"頭、首、背中を打ちましたか？","sentir":"手と足の感覚はありますか？","sangra":"出血していますか？","respira":"息が苦しいですか？","pecho":"胸が痛いですか？","mareo":"めまいがしますか？","enfermo":"糖尿病、心臓病などの持病はありますか？","alergia":"アレルギーはありますか？","medicina":"薬を飲んでいますか？","salvo":"今は安全ですか？","cerca":"危害を加えた人はまだ近くにいますか？","policia":"警察を呼びますか？","avisar":"家族か友人に連絡しますか？","donde":"どこが痛いですか？押してください。","cab":"頭","cue":"首","pec":"胸","abd":"お腹","esp":"背中","bra":"腕・手","pie":"脚・足","nada":"どこも痛くない","si":"はい","no":"いいえ","calma":"落ち着いてください。お手伝いします。"},"ko":{"cabeza":"머리, 목 또는 등을 부딪혔나요?","sentir":"손과 발에 감각이 있나요?","sangra":"피가 나나요?","respira":"숨쉬기 힘드나요?","pecho":"가슴이 아픈가요?","mareo":"어지러운가요?","enfermo":"당뇨, 심장병 등 다른 질환이 있나요?","alergia":"알레르기가 있나요?","medicina":"복용하는 약이 있나요?","salvo":"지금은 안전한가요?","cerca":"해친 사람이 아직 근처에 있나요?","policia":"경찰을 부를까요?","avisar":"가족이나 친구에게 연락할까요?","donde":"어디가 아픈가요? 눌러 주세요.","cab":"머리","cue":"목","pec":"가슴","abd":"배","esp":"등","bra":"팔·손","pie":"다리·발","nada":"아픈 곳 없음","si":"네","no":"아니요","calma":"진정하세요. 도와드리겠습니다."},"zh-CN":{"cabeza":"您撞到头、脖子或背部了吗？","sentir":"您的手和脚有感觉吗？","sangra":"您在流血吗？","respira":"您呼吸困难吗？","pecho":"您胸口痛吗？","mareo":"您头晕吗？","enfermo":"您有糖尿病、心脏病或其他疾病吗？","alergia":"您有过敏吗？","medicina":"您在服药吗？","salvo":"您现在安全吗？","cerca":"伤害您的人还在附近吗？","policia":"需要我们报警吗？","avisar":"需要我们联系您的亲友吗？","donde":"哪里痛？请点击。","cab":"头","cue":"脖子","pec":"胸","abd":"腹部","esp":"背","bra":"手臂或手","pie":"腿或脚","nada":"没有","si":"是","no":"否","calma":"请别紧张，我们会帮助您。"},"hi":{"cabeza":"क्या आपके सिर, गर्दन या पीठ पर चोट लगी है?","sentir":"क्या आपको अपने हाथ-पैर महसूस हो रहे हैं?","sangra":"क्या खून बह रहा है?","respira":"क्या साँस लेने में तकलीफ़ है?","pecho":"क्या सीने में दर्द है?","mareo":"क्या चक्कर आ रहे हैं?","enfermo":"क्या आपको मधुमेह, दिल की या कोई और बीमारी है?","alergia":"क्या आपको कोई एलर्जी है?","medicina":"क्या आप कोई दवा लेते हैं?","salvo":"क्या आप अभी सुरक्षित हैं?","cerca":"क्या चोट पहुँचाने वाला अभी भी आस-पास है?","policia":"क्या हम पुलिस बुलाएँ?","avisar":"क्या हम किसी रिश्तेदार या दोस्त को फ़ोन करें?","donde":"दर्द कहाँ है? दबाएँ।","cab":"सिर","cue":"गर्दन","pec":"सीना","abd":"पेट","esp":"पीठ","bra":"बाँह या हाथ","pie":"टाँग या पैर","nada":"कहीं नहीं","si":"हाँ","no":"नहीं","calma":"घबराइए नहीं, हम आपकी मदद करेंगे।"},"ar":{"cabeza":"هل تلقيت ضربة على الرأس أو الرقبة أو الظهر؟","sentir":"هل تشعر بيديك وقدميك؟","sangra":"هل تنزف؟","respira":"هل تجد صعوبة في التنفس؟","pecho":"هل تشعر بألم في الصدر؟","mareo":"هل تشعر بدوار؟","enfermo":"هل لديك سكري أو مرض في القلب أو مرض آخر؟","alergia":"هل لديك حساسية؟","medicina":"هل تتناول أي دواء؟","salvo":"هل أنت في أمان الآن؟","cerca":"هل من آذاك ما زال قريباً؟","policia":"هل تريد أن نتصل بالشرطة؟","avisar":"هل تريد أن نتصل بقريب أو صديق؟","donde":"أين الألم؟ اضغط.","cab":"الرأس","cue":"الرقبة","pec":"الصدر","abd":"البطن","esp":"الظهر","bra":"الذراع أو اليد","pie":"الساق أو القدم","nada":"لا مكان","si":"نعم","no":"لا","calma":"اهدأ، سنساعدك."},"he":{"cabeza":"קיבלת מכה בראש, בצוואר או בגב?","sentir":"יש לך תחושה בידיים וברגליים?","sangra":"יש לך דימום?","respira":"קשה לך לנשום?","pecho":"יש לך כאב בחזה?","mareo":"יש לך סחרחורת?","enfermo":"יש לך סוכרת, בעיית לב או מחלה אחרת?","alergia":"יש לך אלרגיה?","medicina":"יש תרופות שאתם לוקחים?","salvo":"אתם בטוחים עכשיו?","cerca":"מי שפגע בך עדיין בסביבה?","policia":"להזמין משטרה?","avisar":"להתקשר לקרוב משפחה או לחבר?","donde":"איפה כואב? לחצו.","cab":"ראש","cue":"צוואר","pec":"חזה","abd":"בטן","esp":"גב","bra":"זרוע או יד","pie":"רגל או כף רגל","nada":"בשום מקום","si":"כן","no":"לא","calma":"להירגע, אנחנו נעזור לך."}};
+const CASOS = [
+  ["🚑 Accidente", ["cabeza","sentir","sangra","respira","donde","alergia","medicina","enfermo","avisar"]],
+  ["🤒 Se siente mal", ["respira","pecho","mareo","donde","enfermo","alergia","medicina","avisar"]],
+  ["🛡️ Agresión", ["salvo","cerca","sangra","respira","donde","policia","avisar"]]
+];
+const MOL={
+es:["Entiendo que está molesto. Quiero escucharle.","Vamos a un lugar tranquilo.","Respire despacio conmigo.","Hoy no puede entrar. Vamos a ver cómo puede volver.","¿Quiere que llamemos a alguien de su grupo u hotel?"],
+it:["Capisco che è arrabbiato. Voglio ascoltarla.","Andiamo in un posto tranquillo.","Respiri lentamente con me.","Oggi non può entrare. Vediamo come può tornare.","Vuole che chiamiamo qualcuno del suo gruppo o del suo hotel?"],
+en:["I understand you are upset. I want to listen to you.","Let’s go to a quiet place.","Breathe slowly with me.","You cannot go in today. Let’s see how you can come back.","Do you want us to call someone from your group or hotel?"],
+fr:["Je comprends que vous êtes contrarié. Je veux vous écouter.","Allons dans un endroit calme.","Respirez lentement avec moi.","Vous ne pouvez pas entrer aujourd’hui. Voyons comment vous pouvez revenir.","Voulez-vous que nous appelions quelqu’un de votre groupe ou de votre hôtel ?"],
+de:["Ich verstehe, dass Sie verärgert sind. Ich möchte Ihnen zuhören.","Gehen wir an einen ruhigen Ort.","Atmen Sie langsam mit mir.","Heute können Sie nicht hinein. Wir schauen, wie Sie wiederkommen können.","Sollen wir jemanden aus Ihrer Gruppe oder Ihrem Hotel anrufen?"],
+pt:["Entendo que você está chateado. Quero ouvir você.","Vamos para um lugar tranquilo.","Respire devagar comigo.","Hoje você não pode entrar. Vamos ver como pode voltar.","Quer que chamemos alguém do seu grupo ou hotel?"],
+nl:["Ik begrijp dat u boos bent. Ik wil naar u luisteren.","Laten we naar een rustige plek gaan.","Adem rustig met mij mee.","U kunt vandaag niet naar binnen. We kijken hoe u terug kunt komen.","Zullen we iemand van uw groep of hotel bellen?"],
+sv:["Jag förstår att du är upprörd. Jag vill lyssna på dig.","Vi går till en lugn plats.","Andas långsamt med mig.","Du kan inte gå in i dag. Vi ser hur du kan komma tillbaka.","Vill du att vi ringer någon i din grupp eller på ditt hotell?"],
+pl:["Rozumiem, że jest pan/pani zdenerwowany/a. Chcę pana/panią wysłuchać.","Chodźmy w spokojne miejsce.","Proszę oddychać powoli razem ze mną.","Dziś nie można wejść. Zobaczmy, jak może pan/pani wrócić.","Czy zadzwonić do kogoś z pana/pani grupy lub hotelu?"],
+cs:["Chápu, že jste rozrušený. Chci vás vyslechnout.","Pojďme na klidné místo.","Dýchejte pomalu se mnou.","Dnes nemůžete dovnitř. Podíváme se, jak se můžete vrátit.","Chcete, abychom zavolali někomu z vaší skupiny nebo hotelu?"],
+el:["Καταλαβαίνω ότι είστε αναστατωμένος. Θέλω να σας ακούσω.","Πάμε σε ένα ήσυχο μέρος.","Αναπνεύστε αργά μαζί μου.","Σήμερα δεν μπορείτε να μπείτε. Ας δούμε πώς μπορείτε να ξανάρθετε.","Θέλετε να καλέσουμε κάποιον από την ομάδα ή το ξενοδοχείο σας;"],
+tr:["Üzgün ve kızgın olduğunuzu anlıyorum. Sizi dinlemek istiyorum.","Sakin bir yere gidelim.","Benimle birlikte yavaşça nefes alın.","Bugün giremezsiniz. Nasıl tekrar gelebileceğinize bakalım.","Grubunuzdan veya otelinizden birini aramamızı ister misiniz?"],
+ru:["Я понимаю, что вы расстроены. Я хочу вас выслушать.","Давайте отойдём в спокойное место.","Дышите медленно вместе со мной.","Сегодня войти нельзя. Давайте посмотрим, как вы сможете вернуться.","Позвонить кому-нибудь из вашей группы или отеля?"],
+ja:["お気持ちはわかります。お話を聞かせてください。","静かな場所へ行きましょう。","一緒にゆっくり呼吸しましょう。","今日は入場できません。また来られる方法を確認しましょう。","グループかホテルの方に連絡しますか？"],
+ko:["속상하신 것 이해합니다. 말씀을 듣고 싶습니다.","조용한 곳으로 갑시다.","저와 함께 천천히 숨 쉬세요.","오늘은 들어갈 수 없습니다. 다시 오실 방법을 알아봅시다.","일행이나 호텔에 연락해 드릴까요?"],
+"zh-CN":["我理解您很生气。我想听您说。","我们去一个安静的地方吧。","跟我一起慢慢呼吸。","您今天不能进去。我们看看您怎样可以再来。","需要我们联系您团队或酒店的人吗？"],
+hi:["मैं समझता हूँ कि आप परेशान हैं। मैं आपकी बात सुनना चाहता हूँ।","चलिए किसी शांत जगह पर चलें।","मेरे साथ धीरे-धीरे साँस लीजिए।","आज आप अंदर नहीं जा सकते। देखते हैं कि आप दोबारा कैसे आ सकते हैं।","क्या हम आपके समूह या होटल से किसी को बुलाएँ?"],
+ar:["أتفهم أنك منزعج. أريد أن أستمع إليك.","لنذهب إلى مكان هادئ.","تنفس ببطء معي.","لا يمكنك الدخول اليوم. لنرَ كيف يمكنك العودة.","هل تريد أن نتصل بأحد من مجموعتك أو فندقك؟"],
+he:["אני מבין שאתה כועס. אני רוצה להקשיב לך.","בוא נלך למקום שקט.","נשום לאט יחד איתי.","היום אי אפשר להיכנס. בוא נראה איך תוכל לחזור.","להתקשר למישהו מהקבוצה או מהמלון שלך?"]};
+const ANTES=[
+"Cuide su seguridad y la de la persona.",
+"Llame al 911. Avise si no responde o no respira normal.",
+"NO la mueva, salvo peligro (fuego, tráfico).",
+"NO le quite el casco ni objetos encajados.",
+"NO le dé comida, bebida ni medicinas.",
+"Sangrado: presione con tela limpia.",
+"Convulsión: NO la sujete ni le meta nada en la boca.",
+"Quemadura: solo agua fresca.",
+"Agresión: NO enfrente al agresor."];
+const VOCES="<p class=\"note\"><b>Android:</b> <a href=\"https://play.google.com/store/apps/details?id=com.google.android.tts\" target=\"_blank\" rel=\"noopener\">1. Instalar o actualizar voces de Google</a>. 2. En Ajustes busque “texto a voz”, toque el motor de Google e “Instalar datos de voz”.<br><a href=\"https://support.google.com/accessibility/android/answer/6006983\" target=\"_blank\" rel=\"noopener\">Guía oficial de Android</a></p><p class=\"note\"><b>iPhone:</b> Configuración → Accesibilidad → VoiceOver → Voz → Agregar nuevo idioma.<br><a href=\"https://support.apple.com/es-lamr/111798\" target=\"_blank\" rel=\"noopener\">Guía oficial de Apple</a></p><p class=\"note\">Después pruebe cada idioma en modo avión.</p>";
+const $=id=>document.getElementById(id);
+const S=window.speechSynthesis;
+if(S)S.getVoices();
+const q=D.findIndex(d=>d[0]===new URLSearchParams(location.search).get("l"));
+let idioma=q>=0?q:D.findIndex(d=>d[0]==="en");
+let caso=null,paso=0,resp=[];
+const idi=()=>D[idioma];
+
+function el(tag,texto,clase,clic){
+  const e=document.createElement(tag);
+  if(texto)e.textContent=texto;
+  if(clase)e.className=clase;
+  if(clic){e.type="button";e.onclick=clic}
+  return e;
+}
+function urg(){const a=el("a","📞 911","b rojo");a.href="tel:911";return a}
+// achica la letra hasta que todo quepa sin deslizar
+function ajustar(){
+  const m=$("m");let t=Math.min(20,Math.max(16,innerHeight/38));
+  m.style.fontSize=t+"px";
+  while(t>10&&m.scrollHeight>m.clientHeight){t-=.5;m.style.fontSize=t+"px"}
+}
+addEventListener("resize",ajustar);
+// todas las pantallas: título, contenido y abajo Atrás · Inicio · 911
+function pantalla(titulo,partes,atras){
+  if(S)S.cancel();
+  $("h").textContent=titulo;
+  $("m").replaceChildren(...partes);
+  const nav=[];
+  if(atras)nav.push(el("button","⬅ Atrás","",atras),el("button","🏠 Inicio","",inicio));
+  nav.push(urg());
+  $("n").replaceChildren(...nav);
+  ajustar();
+}
+function antes(){
+  const ul=el("ul");ANTES.forEach(t=>ul.append(el("li",t)));
+  pantalla("⚠️ Primero: no empeore la situación",[ul,el("button","Entendido ➜","oro",inicio)]);
+}
+function inicio(){
+  const sel=el("select");sel.setAttribute("aria-label","Idioma de la persona");
+  D.forEach((d,n)=>sel.add(new Option(d[1],n)));
+  sel.value=idioma;sel.onchange=()=>idioma=+sel.value;
+  const g=el("div","","g");g.style.flex="1 0 auto";
+  g.append(el("button","⚠️ Qué no hacer","",antes),el("button","⬇️ Voces","",voces));
+  const volver=el("a","← Regresar al traductor","b");volver.href="index.html";volver.style.flex="none";volver.style.minHeight="2em";
+  pantalla("🛡️ Ayuda en crisis",[sel,...CASOS.map(k=>el("button",k[0],"",()=>{caso=k;paso=0;resp=[];pregunta()})),
+    el("button","😤 Turista molesto","oro",molesto),el("button","💬 Frases para calmar","",frases),g,volver]);
+}
+function frases(){
+  const b=ES.map((t,n)=>el("button",t,n===ES.length-1?"w":"",()=>frase(n)));
+  pantalla("💬 Frases · "+idi()[1],[...b,el("p","Mantenga distancia segura. La advertencia de detención la usa solo la autoridad.","c")],inicio);
+}
+function voz(texto,av){
+  return el("button","🔊 Escuchar","",()=>decir(texto,idi()[0],av));
+}
+function frase(n){
+  const t=el("p",idi()[2][n],"t"),av=el("p","","c");t.lang=idi()[0];t.dir="auto";
+  const b=voz(idi()[2][n],av);b.style.flex="none";
+  pantalla(ES[n],[t,av,b],frases);
+  decir(idi()[2][n],idi()[0],av);
+}
+function molesto(){
+  const b=MOL.es.map((t,n)=>el("button",t,"",()=>fraseMol(n)));
+  pantalla("😤 Turista molesto · "+idi()[1],[...b,el("p","Guardia: hable uno solo, despacio y dé espacio. No discuta si está tomado. Si está confundido, vomita o cuesta despertarlo: llame al 911. «Puede volver» solo si el sitio lo permite.","c")],inicio);
+}
+function fraseMol(n){
+  const texto=MOL[idi()[0]][n],t=el("p",texto,"t"),av=el("p","","c");t.lang=idi()[0];t.dir="auto";
+  const b=voz(texto,av);b.style.flex="none";
+  pantalla(MOL.es[n],[t,av,b],molesto);
+  decir(texto,idi()[0],av);
+}
+function voces(){
+  const d=el("div");d.innerHTML=VOCES;d.style.cssText="display:flex;flex-direction:column;gap:.8em;font-size:.9em;line-height:1.3";
+  pantalla("⬇️ Descargar voces (con internet)",[d],inicio);
+}
+function contestar(v){resp[paso]=v;paso++;paso<caso[1].length?pregunta():resumen()}
+function pregunta(){
+  const id=caso[1][paso],c=idi()[0],t=X[c],es=X.es,ops=el("div","","g"),av=el("p","","c"),cuerpo=id==="donde";
+  (cuerpo?["cab","cue","pec","abd","esp","bra","pie","nada"]:["si","no"]).forEach(k=>{
+    const b=el("button","",k==="si"?"oro":"",()=>contestar(es[k]));
+    const a=el("span",t[k]),o=el("small",es[k]);a.dir="auto";a.style.display=o.style.display="block";
+    const x=el("span");x.append(a,o);b.append(x);ops.append(b);
+  });
+  const g=el("div",t[id],"gran");g.dir="auto";g.lang=c;
+  const calma=el("p",t.calma,"c");calma.dir="auto";
+  const oir=voz(t[id],av);oir.style.flex="none";
+  const sig=el("button","Sin respuesta · Siguiente ➜","",()=>contestar("sin respuesta"));sig.style.flex="none";
+  pantalla(caso[0]+" · "+(paso+1)+" de "+caso[1].length,[calma,g,el("p",es[id],"c"),oir,av,ops,sig],
+    ()=>{if(paso){paso--;pregunta()}else inicio()});
+}
+function resumen(){
+  const ul=el("ul");
+  caso[1].forEach((id,i)=>ul.append(el("li",X.es[id].replace(" Toque.","")+" → "+resp[i])));
+  pantalla("Léale esto al 911 o al paramédico",[el("p",caso[0]+" · idioma: "+idi()[1],"c"),ul],()=>{paso--;pregunta()});
+}
+function decir(texto,c,av){
+  av.textContent="";
+  const falla=()=>av.textContent="Sin voz en este teléfono: muestre el texto.";
+  if(!S)return falla();
+  S.cancel();
+  const u=new SpeechSynthesisUtterance(texto);
+  const vs=S.getVoices().filter(v=>{const l=v.lang.replace("_","-");return l===c||l.split("-")[0]===c.split("-")[0]||(c==="he"&&l.startsWith("iw"))});
+  u.lang=c; u.rate=0.9;
+  const v=vs.find(x=>x.localService)||vs[0];
+  if(v)u.voice=v;
+  u.onerror=e=>{if(e.error!=="canceled"&&e.error!=="interrupted")falla()};
+  S.speak(u);
+}
+antes();
+
+// pregunta al guardia solo si hay internet de verdad (no basta con tener wifi o datos)
+let avisado=false,probando=false;
+function ocultar(){$("net").hidden=true;ajustar()}
+async function hayInternet(){
+  if(!navigator.onLine)return false;
+  const c=new AbortController(),r=setTimeout(()=>c.abort(),4000);
+  try{await fetch("https://www.gstatic.com/generate_204?"+Date.now(),{mode:"no-cors",cache:"no-store",signal:c.signal});return true}
+  catch(e){return false}
+  finally{clearTimeout(r)}
+}
+async function revisar(){
+  if(probando||document.hidden)return;
+  probando=true;
+  const ok=await hayInternet();
+  probando=false;
+  if(!ok){avisado=false;if(!$("net").hidden)ocultar();return}
+  if(avisado)return;
+  avisado=true;
+  const si=el("a","Sí, abrir","b");si.href="index.html";
+  $("net").replaceChildren(el("p","📶 Ya hay internet. ¿Desea el traductor normal?"),si,el("button","No, seguir aquí","",ocultar));
+  $("net").hidden=false;ajustar();
+}
+addEventListener("online",revisar);
+addEventListener("offline",revisar);
+document.addEventListener("visibilitychange",revisar);
+setInterval(revisar,10000);
+revisar();
+</script>
+</body>
+</html>
