@@ -41,6 +41,7 @@ small{font-size:.72em;font-weight:600;opacity:.85}
 #net p{grid-column:1/-1;text-align:center;font-weight:800;font-size:15px}
 #net button,#net a{min-height:46px;font-size:15px;font-weight:800}
 #net a{background:#1f9d55;border-color:#1f9d55;color:#fff}
+body.fondo{background:linear-gradient(#0006,#0006),url(imagen/fondo.webp) center/cover;color:#fff;text-shadow:0 1px 3px #000}
 </style>
 </head>
 <body>
@@ -168,6 +169,7 @@ addEventListener("resize",ajustar);
 // todas las pantallas: título, contenido y abajo Atrás · Inicio · 911
 function pantalla(titulo,partes,atras){
   if(S)S.cancel();
+  document.body.classList.remove("fondo");
   $("h").textContent=titulo;
   $("m").replaceChildren(...partes);
   const nav=[];
@@ -179,6 +181,7 @@ function pantalla(titulo,partes,atras){
 function antes(){
   const ul=el("ul");ANTES.forEach(t=>ul.append(el("li",t)));
   pantalla("⚠️ Primero: no empeore la situación",[ul,el("button","Entendido ➜","oro",inicio)]);
+  document.body.classList.add("fondo");
 }
 function inicio(){
   const de=el("button","","pais",()=>paises(0));
